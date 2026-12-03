@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuth;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../career_profile/career_intelligence_screen.dart';
 import '../career_profile/career_profile_screen.dart';
 import '../components/custom_bottom_nav_bar.dart';
 import '../components/skill_section.dart';
@@ -60,6 +61,13 @@ class _HomepageState extends State<Homepage> {
   void _navigate(String screen, {Map<String, dynamic>? job}) {
     switch (screen) {
       case 'career':
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const CareerIntelligenceScreen(),
+          ),
+        );
+        return;
       case 'profile':
         Navigator.push(
           context,

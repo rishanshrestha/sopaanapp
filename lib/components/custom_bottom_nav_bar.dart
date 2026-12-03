@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../career_profile/career_intelligence_screen.dart';
 import '../career_profile/career_profile_screen.dart';
 import '../cv_builder_screens/convert_to_cv.dart';
 import '../home/homepage.dart';
@@ -34,6 +35,13 @@ class CustomBottomNavBar extends StatelessWidget {
         );
         break;
       case 2: // Career
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const CareerIntelligenceScreen(),
+          ),
+        );
+        break;
       case 4: // Profile
         Navigator.push(
           context,

@@ -360,6 +360,31 @@ class _CVFromProfileScreenState extends State<CVFromProfileScreen> {
                   style:
                   TextStyle(fontSize: 12.5, color: Color(0xFF667085)),
                 ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  height: 46,
+                  child: OutlinedButton.icon(
+                    onPressed: () => _showCvPreview(cv),
+                    icon: const Icon(Icons.visibility_outlined,
+                        size: 18, color: Color(0xFF0B1220)),
+                    label: const Text(
+                      'View CV',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF0B1220),
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      side: const BorderSide(color: Color(0xFFD0D5DD)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 14),
                 _cvCard(cv),
                 const SizedBox(height: 18),
@@ -394,6 +419,34 @@ class _CVFromProfileScreenState extends State<CVFromProfileScreen> {
       ),
       bottomNavigationBar: const CustomBottomNavBar(
         currentIndex: 3,
+      ),
+    );
+  }
+
+  void _showCvPreview(Map<String, dynamic> cv) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (context) => Scaffold(
+          backgroundColor: const Color(0xFFF6F8FA),
+          appBar: AppBar(
+            backgroundColor: const Color(0xFFF6F8FA),
+            elevation: 0,
+            iconTheme: const IconThemeData(color: Color(0xFF0B1220)),
+            title: const Text(
+              'CV Preview',
+              style: TextStyle(
+                color: Color(0xFF0B1220),
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+            child: _cvCard(cv),
+          ),
+        ),
       ),
     );
   }
