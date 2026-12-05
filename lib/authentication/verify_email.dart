@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../onboarding/onboarding_screen.dart';
+import '../home/homepage.dart';
 import '../welcome/welcome_screen.dart';
 
 class VerifyEmail extends StatefulWidget {
@@ -23,12 +23,18 @@ class _VerifyEmailState extends State<VerifyEmail> {
 
     isEmailVerified = FirebaseAuth.instance.currentUser?.emailVerified ?? false;
 
-    if (!isEmailVerified) {
+    if (isEmailVerified) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          Get.offAll(() => const HomeScreen());
+        }
+      });
+    } else {
       sendVerificationEmail();
 
       timer = Timer.periodic(
         const Duration(seconds: 3),
-            (_) => checkEmailVerified(),
+        (_) => checkEmailVerified(),
       );
     }
   }
@@ -43,14 +49,16 @@ class _VerifyEmailState extends State<VerifyEmail> {
     final user = FirebaseAuth.instance.currentUser;
     await user?.reload();
 
-    if (mounted) {
-      setState(() {
-        isEmailVerified = FirebaseAuth.instance.currentUser?.emailVerified ?? false;
-      });
-    }
+    final verified = FirebaseAuth.instance.currentUser?.emailVerified ?? false;
 
-    if (isEmailVerified) {
+    if (!mounted) return;
+
+    if (verified) {
       timer?.cancel();
+      setState(() => isEmailVerified = true);
+      Get.offAll(() => const HomeScreen());
+    } else {
+      setState(() => isEmailVerified = false);
     }
   }
 
@@ -78,7 +86,11 @@ class _VerifyEmailState extends State<VerifyEmail> {
   @override
   Widget build(BuildContext context) {
     if (isEmailVerified) {
-      return const OnboardingScreen();
+      return const Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
     }
 
     return Scaffold(

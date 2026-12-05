@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 // ============================================================
@@ -369,18 +371,88 @@ class _SkillsSectionState extends State<SkillsSection> {
 }
 
 // ============================================================
-// SKILLS SECTION DEMO SCREEN (Dedicated Add Skill UI Screen)
+// SKILLS SECTION SCREEN (Dedicated Add & Manage Skills Screen)
 // ============================================================
 
-class SkillsSectionDemoScreen extends StatefulWidget {
-  const SkillsSectionDemoScreen({super.key});
+class SkillsSectionScreen extends StatefulWidget {
+  const SkillsSectionScreen({super.key});
 
   @override
-  State<SkillsSectionDemoScreen> createState() => _SkillsSectionDemoScreenState();
+  State<SkillsSectionScreen> createState() => _SkillsSectionScreenState();
 }
 
-class _SkillsSectionDemoScreenState extends State<SkillsSectionDemoScreen> {
-  final List<String> _skills = ['Flutter', 'Dart', 'Firebase'];
+class _SkillsSectionScreenState extends State<SkillsSectionScreen> {
+  List<String> _skills = [];
+  bool _loading = true;
+  bool _saving = false;
+
+  DocumentReference<Map<String, dynamic>>? get _doc {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return null;
+    return FirebaseFirestore.instance.collection('users').doc(uid);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSkills();
+  }
+
+  Future<void> _loadSkills() async {
+    final doc = _doc;
+    if (doc == null) {
+      if (mounted) setState(() => _loading = false);
+      return;
+    }
+
+    try {
+      final snap = await doc.get();
+      if (snap.exists && snap.data() != null) {
+        final data = snap.data()!;
+        final raw = data['skills'];
+        if (raw is List) {
+          _skills = raw.map((e) => e.toString().trim()).where((s) => s.isNotEmpty).toList();
+        } else if (raw is String && raw.isNotEmpty) {
+          _skills = raw.split(',').map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
+        }
+      }
+    } catch (_) {}
+
+    if (mounted) {
+      setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _saveSkills() async {
+    final doc = _doc;
+    if (doc == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please log in to save your skills.')),
+      );
+      return;
+    }
+
+    setState(() => _saving = true);
+    try {
+      await doc.set({'skills': _skills}, SetOptions(merge: true));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            backgroundColor: _C.teal,
+            content: Text('Skills saved successfully!'),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to save skills: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -388,25 +460,75 @@ class _SkillsSectionDemoScreenState extends State<SkillsSectionDemoScreen> {
       backgroundColor: Colors.white,
       appBar: AppBar(
         title: const Text(
-          'Add Skills',
+          'Manage Skills',
           style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
         ),
         backgroundColor: _C.teal,
         foregroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
+        actions: [
+          TextButton(
+            onPressed: _saving ? null : _saveSkills,
+            child: _saving
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                  )
+                : const Text(
+                    'Save',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                    ),
+                  ),
+          ),
+        ],
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.all(20),
-          child: SkillsSection(
-            skills: _skills,
-            onChanged: () {
-              setState(() {});
-            },
-          ),
-        ),
+        child: _loading
+            ? const Center(child: CircularProgressIndicator(color: _C.teal))
+            : SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  children: [
+                    SkillsSection(
+                      skills: _skills,
+                      onChanged: () {
+                        setState(() {});
+                      },
+                    ),
+                    const SizedBox(height: 24),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 50,
+                      child: ElevatedButton(
+                        onPressed: _saving ? null : _saveSkills,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: _C.navy,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          elevation: 0,
+                        ),
+                        child: _saving
+                            ? const CircularProgressIndicator(color: Colors.white, strokeWidth: 2)
+                            : const Text(
+                                'Save Skills to Profile',
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                ),
+                              ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
       ),
     );
   }
