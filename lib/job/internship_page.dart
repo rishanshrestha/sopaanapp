@@ -4,9 +4,6 @@ import 'package:get/get.dart';
 import 'view/model/internship_view_model.dart';
 import 'internship_screen.dart';
 
-/// Connects the ViewModel to your existing InternshipsScreen.
-/// Open this page instead of InternshipsScreen:
-///   Get.to(() => const InternshipsPage());
 class InternshipsPage extends StatefulWidget {
   const InternshipsPage({super.key});
 
