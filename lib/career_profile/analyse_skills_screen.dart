@@ -1,6 +1,6 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
+import '../model/skills_analysis_model.dart';
+import '../viewmodel/analyse_skills_viewmodel.dart';
 
 class AnalyseSkillsScreen extends StatefulWidget {
   final List<String> projects;
@@ -25,181 +25,128 @@ class _AnalyseSkillsScreenState extends State<AnalyseSkillsScreen> {
   static const _ink = Color(0xFF1E293B);
   static const _muted = Color(0xFF64748B);
 
-  bool _isAnalyzing = true;
-  Map<String, dynamic>? _aiResult;
-  String _aiSource = 'Sopaan AI Backend';
+  late final AnalyseSkillsViewModel _viewModel;
 
   @override
   void initState() {
     super.initState();
-    _runAnalysis();
+    _viewModel = AnalyseSkillsViewModel(
+      projects: widget.projects,
+      skills: widget.skills,
+      targetRole: widget.targetRole,
+    )..runAnalysis();
   }
 
-  Future<void> _runAnalysis() async {
-    setState(() => _isAnalyzing = true);
-
-    Map<String, dynamic>? result;
-    String source = 'Sopaan AI Backend';
-
-    final payload = jsonEncode({
-      'projects': widget.projects,
-      'skills': widget.skills,
-      'target_role': widget.targetRole,
-    });
-
-    for (final url in const [
-      'http://10.0.2.2:8000/api/analyze-career',
-      'http://127.0.0.1:8000/api/analyze-career',
-    ]) {
-      try {
-        final res = await http
-            .post(
-              Uri.parse(url),
-              headers: {'Content-Type': 'application/json'},
-              body: payload,
-            )
-            .timeout(const Duration(seconds: 4));
-        if (res.statusCode == 200) {
-          final decoded = jsonDecode(res.body) as Map<String, dynamic>;
-          if (decoded['analysis'] is Map<String, dynamic>) {
-            result = decoded['analysis'] as Map<String, dynamic>;
-            break;
-          }
-        }
-      } catch (_) {}
-    }
-
-    if (result == null) {
-      source = 'On-Device AI Analyzer';
-      final combined =
-          '${widget.projects.join(' ')} ${widget.skills.join(' ')} ${widget.targetRole}'
-              .toLowerCase();
-      final gaps = <String>[
-        if (!combined.contains('docker')) 'Docker & Containerization',
-        if (!combined.contains('ci/cd') && !combined.contains('test'))
-          'Automated Testing & CI/CD',
-        if (!combined.contains('cloud') && !combined.contains('aws'))
-          'Cloud Deployment (AWS / GCP)',
-      ];
-      result = {
-        'topRole':
-            widget.targetRole.isNotEmpty ? widget.targetRole : 'Software Engineer',
-        'readinessScore':
-            (45 + widget.skills.length * 5 + widget.projects.length * 8)
-                .clamp(30, 95),
-        'skillGaps': gaps,
-        'recommendations': [
-          'Quantify impact in your project descriptions with measurable metrics.',
-          'Add 1-2 more domain-aligned skills to boost your readiness score.',
-        ],
-      };
-    }
-
-    if (!mounted) return;
-    setState(() {
-      _isAnalyzing = false;
-      _aiResult = result;
-      _aiSource = source;
-    });
+  @override
+  void dispose() {
+    _viewModel.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: _bg,
-      appBar: AppBar(
-        backgroundColor: _bg,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: _ink),
-        title: const Text(
-          'Analyse my skills',
-          style: TextStyle(
-            color: _ink,
-            fontSize: 19,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        actions: [
-          IconButton(
-            onPressed: _isAnalyzing ? null : _runAnalysis,
-            icon: const Icon(Icons.refresh_rounded, color: _navy),
-            tooltip: 'Re-analyse',
-          ),
-        ],
-      ),
-      body: _isAnalyzing
-          ? Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: const [
-                  CircularProgressIndicator(color: _teal),
-                  SizedBox(height: 16),
-                  Text(
-                    'Analysing your skills with AI...',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: _ink,
-                    ),
-                  ),
-                ],
+    return ListenableBuilder(
+      listenable: _viewModel,
+      builder: (context, _) {
+        final isAnalyzing = _viewModel.isAnalyzing;
+        final aiResult = _viewModel.analysisResult;
+
+        return Scaffold(
+          backgroundColor: _bg,
+          appBar: AppBar(
+            backgroundColor: _bg,
+            elevation: 0,
+            iconTheme: const IconThemeData(color: _ink),
+            title: const Text(
+              'Analyse my skills',
+              style: TextStyle(
+                color: _ink,
+                fontSize: 19,
+                fontWeight: FontWeight.w800,
               ),
-            )
-          : _aiResult == null
-              ? const Center(child: Text('No analysis available.'))
-              : ListView(
-                  padding: const EdgeInsets.all(20),
-                  children: [
-                    _buildSummaryCard(_aiResult!),
-                    const SizedBox(height: 20),
-                    _buildSectionCard(
-                      title: 'Skill Gaps',
-                      icon: Icons.warning_amber_rounded,
-                      iconColor: const Color(0xFFF59E0B),
-                      items: List<String>.from(_aiResult!['skillGaps'] ?? []),
-                      emptyText: 'No major skill gaps detected!',
-                    ),
-                    const SizedBox(height: 16),
-                    _buildSectionCard(
-                      title: 'AI Recommendations',
-                      icon: Icons.lightbulb_outline_rounded,
-                      iconColor: _teal,
-                      items: List<String>.from(
-                          _aiResult!['recommendations'] ?? []),
-                      emptyText: 'Keep building projects to stay sharp.',
-                    ),
-                    const SizedBox(height: 24),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton.icon(
-                        onPressed: _runAnalysis,
-                        icon: const Icon(Icons.auto_awesome, size: 18),
-                        label: const Text(
-                          'Re-analyse my skills',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 14.5,
-                          ),
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: _navy,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          elevation: 0,
+            ),
+            actions: [
+              IconButton(
+                onPressed: isAnalyzing ? null : _viewModel.runAnalysis,
+                icon: const Icon(Icons.refresh_rounded, color: _navy),
+                tooltip: 'Re-analyse',
+              ),
+            ],
+          ),
+          body: isAnalyzing
+              ? const Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CircularProgressIndicator(color: _teal),
+                      SizedBox(height: 16),
+                      Text(
+                        'Analysing your skills with AI...',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: _ink,
                         ),
                       ),
+                    ],
+                  ),
+                )
+              : aiResult == null
+                  ? const Center(child: Text('No analysis available.'))
+                  : ListView(
+                      padding: const EdgeInsets.all(20),
+                      children: [
+                        _buildSummaryCard(aiResult),
+                        const SizedBox(height: 20),
+                        _buildSectionCard(
+                          title: 'Skill Gaps',
+                          icon: Icons.warning_amber_rounded,
+                          iconColor: const Color(0xFFF59E0B),
+                          items: aiResult.skillGaps,
+                          emptyText: 'No major skill gaps detected!',
+                        ),
+                        const SizedBox(height: 16),
+                        _buildSectionCard(
+                          title: 'AI Recommendations',
+                          icon: Icons.lightbulb_outline_rounded,
+                          iconColor: _teal,
+                          items: aiResult.recommendations,
+                          emptyText: 'Keep building projects to stay sharp.',
+                        ),
+                        const SizedBox(height: 24),
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            onPressed: _viewModel.runAnalysis,
+                            icon: const Icon(Icons.auto_awesome, size: 18),
+                            label: const Text(
+                              'Re-analyse my skills',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 14.5,
+                              ),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: _navy,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              elevation: 0,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+        );
+      },
     );
   }
 
-  Widget _buildSummaryCard(Map<String, dynamic> result) {
-    final score = (result['readinessScore'] as num?)?.toInt() ?? 0;
-    final topRole = result['topRole']?.toString() ?? 'Software Engineer';
+  Widget _buildSummaryCard(SkillsAnalysisModel result) {
+    final score = result.readinessScore;
+    final topRole = result.topRole;
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -224,7 +171,7 @@ class _AnalyseSkillsScreenState extends State<AnalyseSkillsScreen> {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
-                  _aiSource,
+                  result.source,
                   style: const TextStyle(
                     color: _teal,
                     fontSize: 11,

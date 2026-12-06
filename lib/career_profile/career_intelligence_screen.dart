@@ -1,10 +1,9 @@
-import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 import '../components/custom_bottom_nav_bar.dart';
 import 'analyse_skills_screen.dart';
+import 'career_roadmap_screen.dart';
 import 'project_career_analysis_screen.dart';
 
 class CareerIntelligenceScreen extends StatefulWidget {
@@ -23,7 +22,7 @@ class _CareerIntelligenceScreenState extends State<CareerIntelligenceScreen> {
   static const _indigo = Color(0xFF5B6CFF);
   static const _white = Colors.white;
 
-  bool _isAnalyzing = false;
+  final bool _isAnalyzing = false;
   Map<String, dynamic>? _aiResult;
   String? _aiSource;
 
@@ -31,76 +30,6 @@ class _CareerIntelligenceScreenState extends State<CareerIntelligenceScreen> {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return null;
     return FirebaseFirestore.instance.collection('users').doc(uid);
-  }
-
-  Future<void> _analyseSkillsWithAI(
-    List<String> projects,
-    List<String> skills,
-    String targetRole,
-  ) async {
-    if (_isAnalyzing) return;
-    setState(() => _isAnalyzing = true);
-
-    Map<String, dynamic>? result;
-    String source = 'Python ML Engine (TF-IDF)';
-
-    final payload = jsonEncode({
-      'user_id': FirebaseAuth.instance.currentUser?.uid ?? 'guest',
-      'projects': projects,
-      'skills': skills,
-      'target_role': targetRole,
-    });
-
-    for (final url in const [
-      'http://10.0.2.2:8000/api/analyze-career',
-      'http://127.0.0.1:8000/api/analyze-career',
-    ]) {
-      try {
-        final res = await http
-            .post(
-              Uri.parse(url),
-              headers: {'Content-Type': 'application/json'},
-              body: payload,
-            )
-            .timeout(const Duration(seconds: 4));
-        if (res.statusCode == 200) {
-          final decoded = jsonDecode(res.body) as Map<String, dynamic>;
-          if (decoded['analysis'] is Map<String, dynamic>) {
-            result = decoded['analysis'] as Map<String, dynamic>;
-            break;
-          }
-        }
-      } catch (_) {}
-    }
-
-    if (result == null) {
-      source = 'On-Device AI Analyzer';
-      final combined =
-          '${projects.join(' ')} ${skills.join(' ')} $targetRole'.toLowerCase();
-      final gaps = <String>[
-        if (!combined.contains('docker')) 'Docker & Containerization',
-        if (!combined.contains('ci/cd') && !combined.contains('test'))
-          'Automated Testing & CI/CD',
-        if (!combined.contains('cloud') && !combined.contains('aws'))
-          'Cloud Deployment (AWS / GCP)',
-      ];
-      result = {
-        'topRole': targetRole.isNotEmpty ? targetRole : 'Software Engineer',
-        'readinessScore': (45 + skills.length * 5 + projects.length * 8).clamp(30, 95),
-        'skillGaps': gaps,
-        'recommendations': [
-          'Quantify impact in your project descriptions with measurable metrics.',
-          'Add 1-2 more domain-aligned skills to boost your readiness score.',
-        ],
-      };
-    }
-
-    if (!mounted) return;
-    setState(() {
-      _isAnalyzing = false;
-      _aiResult = result;
-      _aiSource = source;
-    });
   }
 
   @override
@@ -311,6 +240,85 @@ class _CareerIntelligenceScreenState extends State<CareerIntelligenceScreen> {
                                 color: _muted,
                               ),
                             ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: SizedBox(
+                          width: 195,
+                          child: InkWell(
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => CareerRoadmapScreen(
+                                  skills: skills,
+                                  projects: projects,
+                                  targetRole: targetRole,
+                                ),
+                              ),
+                            ),
+                            borderRadius: BorderRadius.circular(20),
+                            child: Container(
+                              padding: const EdgeInsets.all(18),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFECFBF6),
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(
+                                  color: const Color(0xFFC8EDE2),
+                                  width: 1.2,
+                                ),
+                              ),
+                              child: const Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    '🗺️',
+                                    style: TextStyle(fontSize: 30),
+                                  ),
+                                  SizedBox(height: 14),
+                                  Text(
+                                    'Career Roadmap',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w700,
+                                      color: _ink,
+                                    ),
+                                  ),
+                                  SizedBox(height: 6),
+                                  Text(
+                                    'Step-by-step path to your goal',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      color: _muted,
+                                      height: 1.35,
+                                    ),
+                                  ),
+                                  SizedBox(height: 12),
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        'Explore',
+                                        style: TextStyle(
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: Color(0xFF2AA895),
+                                        ),
+                                      ),
+                                      SizedBox(width: 2),
+                                      Icon(
+                                        Icons.chevron_right_rounded,
+                                        size: 18,
+                                        color: Color(0xFF2AA895),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                         ),
                       ),
