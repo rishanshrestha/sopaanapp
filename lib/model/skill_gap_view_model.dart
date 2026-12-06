@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
-import '../../model/skill_gap_model.dart';
-import '../../repo/skill_gap_repo.dart';
+import 'view/model/skill_gap_model.dart';
+import 'repo/skill_gap_repo.dart';
 
 class SkillGapViewModel extends GetxController {
   SkillGapViewModel({SkillGapRepo? repo}) : _repo = repo ?? SkillGapRepo();
