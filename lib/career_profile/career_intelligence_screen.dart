@@ -5,6 +5,7 @@ import '../components/custom_bottom_nav_bar.dart';
 import 'analyse_skills_screen.dart';
 import 'career_roadmap_screen.dart';
 import 'project_career_analysis_screen.dart';
+import 'skill_gap_page.dart';
 
 class CareerIntelligenceScreen extends StatefulWidget {
   const CareerIntelligenceScreen({super.key});
@@ -244,83 +245,154 @@ class _CareerIntelligenceScreenState extends State<CareerIntelligenceScreen> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: SizedBox(
-                          width: 195,
-                          child: InkWell(
-                            onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => CareerRoadmapScreen(
-                                  skills: skills,
-                                  projects: projects,
-                                  targetRole: targetRole,
+                      Row(
+                        children: [
+                          Expanded(
+                            child: InkWell(
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => CareerRoadmapScreen(
+                                    skills: skills,
+                                    projects: projects,
+                                    targetRole: targetRole,
+                                  ),
                                 ),
                               ),
-                            ),
-                            borderRadius: BorderRadius.circular(20),
-                            child: Container(
-                              padding: const EdgeInsets.all(18),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFECFBF6),
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(
-                                  color: const Color(0xFFC8EDE2),
-                                  width: 1.2,
+                              borderRadius: BorderRadius.circular(20),
+                              child: Container(
+                                padding: const EdgeInsets.all(18),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFECFBF6),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: const Color(0xFFC8EDE2),
+                                    width: 1.2,
+                                  ),
                                 ),
-                              ),
-                              child: const Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    '🗺️',
-                                    style: TextStyle(fontSize: 30),
-                                  ),
-                                  SizedBox(height: 14),
-                                  Text(
-                                    'Career Roadmap',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w700,
-                                      color: _ink,
+                                child: const Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      '🗺️',
+                                      style: TextStyle(fontSize: 30),
                                     ),
-                                  ),
-                                  SizedBox(height: 6),
-                                  Text(
-                                    'Step-by-step path to your goal',
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      color: _muted,
-                                      height: 1.35,
+                                    SizedBox(height: 14),
+                                    Text(
+                                      'Career Roadmap',
+                                      style: TextStyle(
+                                        fontSize: 15.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: _ink,
+                                      ),
                                     ),
-                                  ),
-                                  SizedBox(height: 12),
-                                  Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        'Explore',
-                                        style: TextStyle(
-                                          fontSize: 13.5,
-                                          fontWeight: FontWeight.w700,
+                                    SizedBox(height: 6),
+                                    Text(
+                                      'Step-by-step path to your goal',
+                                      style: TextStyle(
+                                        fontSize: 12.5,
+                                        color: _muted,
+                                        height: 1.35,
+                                      ),
+                                    ),
+                                    SizedBox(height: 12),
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          'Explore',
+                                          style: TextStyle(
+                                            fontSize: 13.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: Color(0xFF2AA895),
+                                          ),
+                                        ),
+                                        SizedBox(width: 2),
+                                        Icon(
+                                          Icons.chevron_right_rounded,
+                                          size: 18,
                                           color: Color(0xFF2AA895),
                                         ),
-                                      ),
-                                      SizedBox(width: 2),
-                                      Icon(
-                                        Icons.chevron_right_rounded,
-                                        size: 18,
-                                        color: Color(0xFF2AA895),
-                                      ),
-                                    ],
-                                  ),
-                                ],
+                                      ],
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
-                        ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: InkWell(
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const SkillGapPage(),
+                                ),
+                              ),
+                              borderRadius: BorderRadius.circular(20),
+                              child: Container(
+                                padding: const EdgeInsets.all(18),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF3F4FF),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: const Color(0xFFDDE0FF),
+                                    width: 1.2,
+                                  ),
+                                ),
+                                child: const Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      '📊',
+                                      style: TextStyle(fontSize: 30),
+                                    ),
+                                    SizedBox(height: 14),
+                                    Text(
+                                      'Skill Gap Analysis',
+                                      style: TextStyle(
+                                        fontSize: 15.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: _ink,
+                                      ),
+                                    ),
+                                    SizedBox(height: 6),
+                                    Text(
+                                      'See what you need to develop',
+                                      style: TextStyle(
+                                        fontSize: 12.5,
+                                        color: _muted,
+                                        height: 1.35,
+                                      ),
+                                    ),
+                                    SizedBox(height: 12),
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          'Explore',
+                                          style: TextStyle(
+                                            fontSize: 13.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: _indigo,
+                                          ),
+                                        ),
+                                        SizedBox(width: 2),
+                                        Icon(
+                                          Icons.chevron_right_rounded,
+                                          size: 18,
+                                          color: _indigo,
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),

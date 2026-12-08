@@ -1,0 +1,40 @@
+{
+  "users": [
+    {
+      "id": "sample_user_1",
+      "uid": "sample_user_1",
+      "displayName": "Risan Shrestha",
+      "fullName": "Risan Shrestha",
+      "email": "risan.shrestha@email.com",
+      "phone": "+977 9812345678",
+      "location": "Kathmandu, Nepal",
+      "targetRole": "Backend Developer",
+      "bio": "Passionate developer focused on building scalable cloud services and mobile solutions.",
+      "educationItems": [
+        "BSc Computer Science — Tribhuvan University (2025) · 3.8 GPA"
+      ],
+      "experience": [
+        "Backend Developer Intern at Tech Solutions Pvt Ltd (6 Months)"
+      ],
+      "certifications": [
+        "Python for Data Science — Coursera",
+        "Web Development Bootcamp — Udemy"
+      ],
+      "skills": [
+        "Python",
+        "FastAPI",
+        "Flask",
+        "SQL",
+        "MySQL",
+        "REST API",
+        "Git",
+        "HTML/CSS"
+      ],
+      "projects": [
+        "E-commerce Website — Built complete backend catalog & auth with PostgreSQL (github.com/demo/shop)",
+        "AI Chatbot — NLP intent classifier in Python FastAPI (github.com/demo/chatbot)",
+        "Database Management System — Optimized relational schema for high-throughput inventory"
+      ]
+    }
+  ]
+}
