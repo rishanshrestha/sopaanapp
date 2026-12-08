@@ -1,36 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 
 class FreelanceScreen extends StatelessWidget {
-  const FreelanceScreen({super.key});
+  const FreelanceScreen({
+    super.key,
+    required this.stream,
+    required this.onApply,
+  });
 
-  // Live list of open freelance gigs (same query FirestoreService used).
-  Stream<List<Map<String, dynamic>>> _freelanceStream() {
-    return FirebaseFirestore.instance
-        .collection('freelance_projects')
-        .where('status', whereIn: ['Open', 'Published', 'Active'])
-        .snapshots()
-        .map((snap) =>
-        snap.docs.map((d) => {'id': d.id, ...d.data()}).toList());
-  }
+  final Stream<List<Map<String, dynamic>>> stream;
+  final Future<void> Function(Map<String, dynamic> gig) onApply;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF7F9FC),
-      appBar: AppBar(
-        title: const Text('Freelance Gigs'),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Color(0xFF111827)),
-          onPressed: () => Navigator.maybePop(context),
-        ),
-      ),
       body: StreamBuilder<List<Map<String, dynamic>>>(
-        stream: _freelanceStream(),
+        stream: stream,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(
@@ -170,22 +155,15 @@ class FreelanceScreen extends StatelessWidget {
                     SizedBox(
                       width: double.infinity,
                       child: OutlinedButton(
-                        onPressed: () {
-                          Get.snackbar(
-                            'Proposal Submitted!',
-                            'Your application for "$title" has been submitted.',
-                            snackPosition: SnackPosition.BOTTOM,
-                            backgroundColor: const Color(0xFF16B8A6),
-                            colorText: Colors.white,
-                            margin: const EdgeInsets.all(16),
-                            borderRadius: 12,
-                          );
-                        },
+                        onPressed: gig['applied'] == true ? null : () => onApply(gig),
                         style: OutlinedButton.styleFrom(
                           side: const BorderSide(color: Color(0xFF16B8A6)),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         ),
-                        child: const Text('Apply for Project', style: TextStyle(color: Color(0xFF16B8A6))),
+                        child: Text(
+                          gig['applied'] == true ? 'Applied' : 'Apply for Project',
+                          style: const TextStyle(color: Color(0xFF16B8A6)),
+                        ),
                       ),
                     ),
                   ],

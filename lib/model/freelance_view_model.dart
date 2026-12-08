@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
-import 'repo/freelance_repo.dart';
-import 'view/model/freelance_model.dart';
+import '../repo/freelance_repo.dart';
+import '../view/model/freelance_model.dart';
 
 class FreelanceViewModel extends GetxController {
   FreelanceViewModel({FreelanceRepo? repo}) : _repo = repo ?? FreelanceRepo();

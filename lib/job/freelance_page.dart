@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import 'model/freelance_view_model.dart';
-import 'view/model/freelance_model.dart';
-import 'freelance_screen.dart';
+import '../view/model/freelance_model.dart';
+import '../freelance_screen.dart';
 
 class FreelancePage extends StatefulWidget {
   const FreelancePage({super.key});
@@ -14,16 +14,17 @@ class FreelancePage extends StatefulWidget {
 
 class _FreelancePageState extends State<FreelancePage> {
   late final FreelanceViewModel vm;
+  late final String _tag = identityHashCode(this).toString();
 
   @override
   void initState() {
     super.initState();
-    vm = Get.put(FreelanceViewModel());
+    vm = Get.put(FreelanceViewModel(), tag: _tag);
   }
 
   @override
   void dispose() {
-    Get.delete<FreelanceViewModel>();
+    Get.delete<FreelanceViewModel>(tag: _tag);
     super.dispose();
   }
 

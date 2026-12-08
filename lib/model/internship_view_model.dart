@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
-import 'view/model/internship_model.dart';
-import 'repo/internship_repo.dart';
+import '../view/model/internship_model.dart';
+import '../repo/internship_repo.dart';
 
 
 class InternshipViewModel extends GetxController {

@@ -2,7 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
-import 'view/model/internship_model.dart';
+import '../view/model/internship_model.dart';
 
 class InternshipRepo {
   static const List<String> _visibleStatuses = ['Published', 'Active'];

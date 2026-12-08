@@ -1,18 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 
 class InternshipsScreen extends StatelessWidget {
-  const InternshipsScreen({super.key});
+  const InternshipsScreen({super.key, required this.stream});
 
-  // ── Live list of published internships (same query FirestoreService used) ──
-  Stream<List<Map<String, dynamic>>> _internshipsStream() {
-    return FirebaseFirestore.instance
-        .collection('internships')
-        .where('status', whereIn: ['Published', 'Active'])
-        .snapshots()
-        .map((snap) =>
-        snap.docs.map((d) => {'id': d.id, ...d.data()}).toList());
-  }
+  final Stream<List<Map<String, dynamic>>> stream;
 
   // ── Details sheet (replaces JobDetailScreen until that screen is merged) ──
   void _showDetails(
@@ -158,18 +149,8 @@ class InternshipsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF7F9FC),
-      appBar: AppBar(
-        title: const Text('Internships'),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Color(0xFF111827)),
-          onPressed: () => Navigator.maybePop(context),
-        ),
-      ),
       body: StreamBuilder<List<Map<String, dynamic>>>(
-        stream: _internshipsStream(),
+        stream: stream,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(

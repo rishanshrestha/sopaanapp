@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import 'view/model/internship_view_model.dart';
+import '../view/model/internship_view_model.dart';
 import 'internship_screen.dart';
 
 class InternshipsPage extends StatefulWidget {
@@ -13,16 +13,17 @@ class InternshipsPage extends StatefulWidget {
 
 class _InternshipsPageState extends State<InternshipsPage> {
   late final InternshipViewModel vm;
+  late final String _tag = identityHashCode(this).toString();
 
   @override
   void initState() {
     super.initState();
-    vm = Get.put(InternshipViewModel());
+    vm = Get.put(InternshipViewModel(), tag: _tag);
   }
 
   @override
   void dispose() {
-    Get.delete<InternshipViewModel>();
+    Get.delete<InternshipViewModel>(tag: _tag);
     super.dispose();
   }
 
