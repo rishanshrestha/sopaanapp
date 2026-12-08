@@ -1,0 +1,162 @@
+{
+  "careerRecommendations": [
+    {
+      "id": "flutter_dev",
+      "roleTitle": "Senior Flutter & Mobile Developer",
+      "category": "Mobile Development",
+      "matchScore": 55,
+      "salaryRange": "$95,000 - $145,000",
+      "demandGrowth": "+24% High Demand",
+      "description": "Specializes in building high-performance cross-platform mobile apps using Flutter and Dart with Firebase backend services.",
+      "matchingSkills": [
+        "Getx",
+        "Rest Api",
+        "Firebase",
+        "Flutter",
+        "Git",
+        "Dart"
+      ],
+      "missingSkills": [
+        "Bloc",
+        "Sqlite",
+        "Ci/Cd",
+        "Ios",
+        "State Management",
+        "Provider",
+        "Android"
+      ],
+      "roadmapSteps": [
+        "Master Dart 3 advanced language features and asynchronous programming",
+        "Implement robust State Management (Bloc / Provider / Riverpod / GetX)",
+        "Integrate Firebase Authentication, Firestore, and Cloud Functions",
+        "Build offline-first caching using Hive, Isar, or Sqflite",
+        "Configure CI/CD pipelines with GitHub Actions and Fastlane"
+      ]
+    },
+    {
+      "id": "ai_ml_engineer",
+      "roleTitle": "AI & Machine Learning Engineer",
+      "category": "Data Science & AI",
+      "matchScore": 38,
+      "salaryRange": "$115,000 - $175,000",
+      "demandGrowth": "+38% Exponential",
+      "description": "Designs, trains, and deploys predictive machine learning and artificial intelligence models for real-world enterprise applications.",
+      "matchingSkills": [
+        "Python"
+      ],
+      "missingSkills": [
+        "Sql",
+        "Pytorch",
+        "Nlp",
+        "Model Deployment",
+        "Tensorflow",
+        "Numpy",
+        "Computer Vision",
+        "Machine Learning",
+        "Pandas",
+        "Scikit-Learn",
+        "Deep Learning"
+      ],
+      "roadmapSteps": [
+        "Solidify linear algebra, probability, and Python data structures",
+        "Master Scikit-Learn regression, classification, and clustering pipelines",
+        "Build Neural Networks with PyTorch or TensorFlow for Computer Vision & NLP",
+        "Learn MLOps: Model monitoring, Docker containerization, and API deployment",
+        "Implement Fine-Tuning on Large Language Models (LLMs) and RAG pipelines"
+      ]
+    },
+    {
+      "id": "fullstack_eng",
+      "roleTitle": "Full Stack Software Engineer",
+      "category": "Software Engineering",
+      "matchScore": 38,
+      "salaryRange": "$100,000 - $155,000",
+      "demandGrowth": "+21% Steady Growth",
+      "description": "Architects end-to-end web applications combining modern frontend frameworks with scalable backend microservices.",
+      "matchingSkills": [
+        "Rest Api",
+        "Git"
+      ],
+      "missingSkills": [
+        "Express",
+        "Sql",
+        "Node.Js",
+        "React",
+        "Mongodb",
+        "Typescript",
+        "Javascript",
+        "Postgresql",
+        "Docker",
+        "Graphql"
+      ],
+      "roadmapSteps": [
+        "Master TypeScript and modern React concepts (Hooks, Next.js, Server Components)",
+        "Build secure Node.js REST and GraphQL APIs with JWT authentication",
+        "Design normalized relational databases (PostgreSQL) and NoSQL schemas",
+        "Containerize applications with Docker and deploy to AWS / GCP",
+        "Implement automated unit and integration test suites (Jest / Playwright)"
+      ]
+    },
+    {
+      "id": "backend_architect",
+      "roleTitle": "Backend Microservices Engineer",
+      "category": "Backend Engineering",
+      "matchScore": 38,
+      "salaryRange": "$110,000 - $165,000",
+      "demandGrowth": "+19% High Demand",
+      "description": "Engineers highly available, distributed backend architectures, streaming pipelines, and microservices.",
+      "matchingSkills": [
+        "Python"
+      ],
+      "missingSkills": [
+        "Kubernetes",
+        "Sql",
+        "Microservices",
+        "Redis",
+        "Postgresql",
+        "Docker",
+        "Kafka",
+        "Grpc",
+        "Java",
+        "Golang",
+        "System Design"
+      ],
+      "roadmapSteps": [
+        "Master distributed systems theory, CAP theorem, and concurrency models",
+        "Build high-throughput microservices using Go, Java Spring, or Python FastAPI",
+        "Implement caching strategies with Redis and message queuing with Apache Kafka",
+        "Orchestrate service deployments using Kubernetes and Terraform",
+        "Practice low-level and high-level System Design interview patterns"
+      ]
+    },
+    {
+      "id": "ui_ux_designer",
+      "roleTitle": "UI/UX Product Designer",
+      "category": "Design & Product",
+      "matchScore": 38,
+      "salaryRange": "$85,000 - $130,000",
+      "demandGrowth": "+16% Steady Growth",
+      "description": "Crafts beautiful, user-centric interfaces, conducts user research, and maintains comprehensive design systems.",
+      "matchingSkills": [],
+      "missingSkills": [
+        "Css",
+        "Wireframing",
+        "Interaction Design",
+        "Figma",
+        "Prototyping",
+        "Ux Research",
+        "Ui Design",
+        "User Testing",
+        "Information Architecture",
+        "Design Systems"
+      ],
+      "roadmapSteps": [
+        "Master Figma component libraries, auto-layout, and interactive prototyping",
+        "Conduct qualitative user interviews and usability testing sessions",
+        "Create accessible WCAG-compliant design systems and UI component specs",
+        "Learn front-end basics (HTML/CSS/Flutter) for seamless developer handoff",
+        "Build an interactive UX case study portfolio demonstrating problem-solving"
+      ]
+    }
+  ]
+}

@@ -1,10 +1,16 @@
+import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import '../cv_builder_screens/add_my_project.dart';
 
 class ProjectCareerAnalysisScreen extends StatefulWidget {
-  const ProjectCareerAnalysisScreen({super.key});
+  final bool autoAnalyzeSkills;
+  const ProjectCareerAnalysisScreen({
+    super.key,
+    this.autoAnalyzeSkills = false,
+  });
 
   @override
   State<ProjectCareerAnalysisScreen> createState() =>
@@ -20,6 +26,183 @@ class _ProjectCareerAnalysisScreenState
   static const _indigo = Color(0xFF5B6CFF);
   static const _amber = Color(0xFFF79009);
   static const _white = Colors.white;
+
+  bool _isAnalyzing = false;
+  bool _hasAutoAnalyzed = false;
+
+  Future<void> _runAiSkillsAnalysis(
+    List<String> projects,
+    List<String> skills,
+    String targetRole,
+  ) async {
+    if (_isAnalyzing) return;
+    setState(() => _isAnalyzing = true);
+
+    Map<String, dynamic>? mlResult;
+    String sourceLabel = 'Python ML Engine (TF-IDF)';
+
+    final payload = jsonEncode({
+      'user_id': FirebaseAuth.instance.currentUser?.uid ?? 'guest',
+      'projects': projects,
+      'skills': skills,
+      'target_role': targetRole,
+    });
+
+    for (final url in const [
+      'http://10.0.2.2:8000/api/analyze-career',
+      'http://127.0.0.1:8000/api/analyze-career',
+    ]) {
+      try {
+        final res = await http
+            .post(
+              Uri.parse(url),
+              headers: {'Content-Type': 'application/json'},
+              body: payload,
+            )
+            .timeout(const Duration(seconds: 4));
+        if (res.statusCode == 200) {
+          final decoded = jsonDecode(res.body) as Map<String, dynamic>;
+          if (decoded['analysis'] is Map<String, dynamic>) {
+            mlResult = decoded['analysis'] as Map<String, dynamic>;
+            break;
+          }
+        }
+      } catch (_) {}
+    }
+
+    if (mlResult == null) {
+      mlResult = _analyzeProjects(projects, skills, targetRole);
+      sourceLabel = 'On-Device AI Analyzer';
+    }
+
+    if (!mounted) return;
+    setState(() => _isAnalyzing = false);
+
+    final topRole = (mlResult['topRole'] ?? mlResult['top_role'] ?? targetRole).toString();
+    final score = mlResult['readinessScore'] ?? mlResult['readiness_score'] ?? 65;
+    final gaps = (mlResult['skillGaps'] ?? mlResult['skill_gaps'] ?? <dynamic>[]) as List;
+    final recs = (mlResult['recommendations'] ?? <dynamic>[]) as List;
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE2E8F0),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  const Icon(Icons.auto_awesome, color: _teal, size: 22),
+                  const SizedBox(width: 8),
+                  const Expanded(
+                    child: Text(
+                      'AI Skills & Career Analysis',
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: _ink),
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFECFDF5),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      '$score% Ready',
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF047857)),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(sourceLabel, style: const TextStyle(fontSize: 12, color: _muted)),
+              const SizedBox(height: 16),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: _bg,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('TOP RECOMMENDED ROLE', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: _muted)),
+                    const SizedBox(height: 4),
+                    Text(topRole, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: _ink)),
+                    const SizedBox(height: 8),
+                    Text('Analyzed ${skills.length} skills & ${projects.length} projects', style: const TextStyle(fontSize: 12.5, color: _muted)),
+                  ],
+                ),
+              ),
+              if (gaps.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                const Text('Skills to Strengthen', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: _ink)),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: gaps.map((g) => Chip(
+                    label: Text(g.toString(), style: const TextStyle(fontSize: 12, color: Color(0xFFB45309))),
+                    backgroundColor: const Color(0xFFFEF3C7),
+                    side: BorderSide.none,
+                  )).toList(),
+                ),
+              ],
+              if (recs.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                const Text('AI Recommendations', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: _ink)),
+                const SizedBox(height: 8),
+                for (final r in recs)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('• ', style: TextStyle(color: _teal, fontWeight: FontWeight.bold)),
+                        Expanded(child: Text(r.toString(), style: const TextStyle(fontSize: 13, color: _ink, height: 1.4))),
+                      ],
+                    ),
+                  ),
+              ],
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: _ink,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
+                  child: const Text('Done', style: TextStyle(fontWeight: FontWeight.w700)),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   DocumentReference<Map<String, dynamic>>? get _doc {
     final uid = FirebaseAuth.instance.currentUser?.uid;
@@ -230,6 +413,15 @@ class _ProjectCareerAnalysisScreenState
                 final analysis =
                     _analyzeProjects(projects, skills, targetRole);
 
+                if (widget.autoAnalyzeSkills && !_hasAutoAnalyzed) {
+                  _hasAutoAnalyzed = true;
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (mounted) {
+                      _runAiSkillsAnalysis(projects, skills, targetRole);
+                    }
+                  });
+                }
+
                 return SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
                   child: Column(
@@ -328,6 +520,45 @@ class _ProjectCareerAnalysisScreenState
                               ),
                             ),
                           ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+
+                      // Analyse my skills with AI Button
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          onPressed: _isAnalyzing
+                              ? null
+                              : () => _runAiSkillsAnalysis(projects, skills, targetRole),
+                          icon: _isAnalyzing
+                              ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : const Icon(Icons.auto_awesome, size: 20),
+                          label: Text(
+                            _isAnalyzing
+                                ? 'Analysing your skills...'
+                                : 'Analyse my skills with AI',
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: _teal,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 15),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            elevation: 0,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 20),
