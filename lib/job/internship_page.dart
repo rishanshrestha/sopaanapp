@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:flutter/foundation.dart';
 
-import '../view/model/internship_view_model.dart';
+import '../model/internship_view_model.dart';
 import 'internship_screen.dart';
 
 class InternshipsPage extends StatefulWidget {
-  const InternshipsPage({super.key});
+  const InternshipsPage({super.key, this.search});
+
+  final ValueListenable<String>? search;
 
   @override
   State<InternshipsPage> createState() => _InternshipsPageState();
@@ -58,7 +61,7 @@ class _InternshipsPageState extends State<InternshipsPage> {
           ),
         );
       }
-      return InternshipsScreen(stream: vm.cardStream());
+      return InternshipsScreen(stream: vm.cardStream(), search: widget.search);
     });
   }
 }

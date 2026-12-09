@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:flutter/foundation.dart';
 
-import 'model/freelance_view_model.dart';
+import '../model/freelance_view_model.dart';
 import '../view/model/freelance_model.dart';
-import '../freelance_screen.dart';
+import 'freelance_screen.dart';
 
 class FreelancePage extends StatefulWidget {
-  const FreelancePage({super.key});
+  const FreelancePage({super.key, this.search});
+
+  final ValueListenable<String>? search;
 
   @override
   State<FreelancePage> createState() => _FreelancePageState();
@@ -28,7 +31,6 @@ class _FreelancePageState extends State<FreelancePage> {
     super.dispose();
   }
 
-  /// Called by the "Apply for Project" button on a gig card.
   Future<void> _onApply(Map<String, dynamic> gig) async {
     final title = (gig['title'] ?? 'this project').toString();
     final result = await vm.apply(
@@ -92,8 +94,7 @@ class _FreelancePageState extends State<FreelancePage> {
           ),
         );
       }
-      // projects is only read when there is an error, so list updates do not
-      // rebuild this page (the screen updates itself through the stream).
+
       if (vm.errorMessage.value.isNotEmpty && vm.projects.isEmpty) {
         return Scaffold(
           backgroundColor: const Color(0xFFF7F9FC),
@@ -112,7 +113,7 @@ class _FreelancePageState extends State<FreelancePage> {
           ),
         );
       }
-      return FreelanceScreen(stream: vm.cardStream(), onApply: _onApply);
+      return FreelanceScreen(stream: vm.cardStream(), onApply: _onApply, search: widget.search);
     });
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../career_profile/career_profile_screen.dart';
 import '../cv_builder_screens/convert_to_cv.dart';
 import '../home/homepage.dart';
+import '../job/jobs_page.dart';
 
 class CustomBottomNavBar extends StatelessWidget {
   final int currentIndex;
@@ -26,12 +27,11 @@ class CustomBottomNavBar extends StatelessWidget {
         );
         break;
       case 1: // Jobs
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Opening Jobs...'),
-            duration: Duration(seconds: 1),
-          ),
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const JobsPage()),
         );
+        break;
         break;
       case 2: // Career
       case 4: // Profile

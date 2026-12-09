@@ -1,9 +1,35 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+
+import 'match_badge.dart';
 
 class InternshipsScreen extends StatelessWidget {
-  const InternshipsScreen({super.key, required this.stream});
+  const InternshipsScreen({super.key, required this.stream, this.search});
 
   final Stream<List<Map<String, dynamic>>> stream;
+  final ValueListenable<String>? search;
+
+  static final ValueNotifier<String> _noSearch = ValueNotifier<String>('');
+
+  static List<Map<String, dynamic>> _filter(
+      List<Map<String, dynamic>> items, String q) {
+    final s = q.trim().toLowerCase();
+    if (s.isEmpty) return items;
+    return items.where((m) {
+      final skills = m['skills'] is List ? (m['skills'] as List).join(' ') : m['skills'];
+      final text = [m['title'], m['organization'], m['location'], m['description'], skills]
+          .map((e) => (e ?? '').toString().toLowerCase())
+          .join(' ');
+      return text.contains(s);
+    }).toList();
+  }
+
+  Widget _noMatch() => const Center(
+    child: Text(
+      'No results match your search.',
+      style: TextStyle(fontSize: 13, color: Color(0xFF667085)),
+    ),
+  );
 
   // ── Details sheet (replaces JobDetailScreen until that screen is merged) ──
   void _showDetails(
@@ -158,9 +184,9 @@ class InternshipsScreen extends StatelessWidget {
             );
           }
 
-          final internships = snapshot.data ?? [];
+          final all = snapshot.data ?? [];
 
-          if (internships.isEmpty) {
+          if (all.isEmpty) {
             return Center(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 32),
@@ -189,137 +215,147 @@ class InternshipsScreen extends StatelessWidget {
             );
           }
 
-          return ListView.separated(
-            padding: const EdgeInsets.all(16),
-            itemCount: internships.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 12),
-            itemBuilder: (context, index) {
-              final item = internships[index];
-              final title = item['title'] ?? 'Internship Opportunity';
-              final org = item['organization'] ?? item['company'] ?? '';
-              final duration = item['duration'] ?? 'Flexible';
-              final stipend = item['stipend'] ?? 'Competitive';
-              final location = item['location'] ?? 'Nepal';
-              final rawSkills = item['skills'];
-              final skills = rawSkills is List
-                  ? rawSkills.cast<String>()
-                  : (rawSkills?.toString().split(',') ?? <String>[]);
+          return ValueListenableBuilder<String>(
+            valueListenable: search ?? _noSearch,
+            builder: (context, q, _) {
+              final internships = _filter(all, q);
+              if (internships.isEmpty) return _noMatch();
+              return ListView.separated(
+                padding: const EdgeInsets.all(16),
+                itemCount: internships.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 12),
+                itemBuilder: (context, index) {
+                  final item = internships[index];
+                  final title = item['title'] ?? 'Internship Opportunity';
+                  final org = item['organization'] ?? item['company'] ?? '';
+                  final duration = item['duration'] ?? 'Flexible';
+                  final stipend = item['stipend'] ?? 'Competitive';
+                  final location = item['location'] ?? 'Nepal';
+                  final matchScore = item['matchScore'] as int?;
+                  final rawSkills = item['skills'];
+                  final skills = rawSkills is List
+                      ? rawSkills.cast<String>()
+                      : (rawSkills?.toString().split(',') ?? <String>[]);
 
-              return InkWell(
-                onTap: () => _showDetails(
-                  context,
-                  title: title.toString(),
-                  org: org.toString(),
-                  location: location.toString(),
-                  duration: duration.toString(),
-                  stipend: stipend.toString(),
-                  description: (item['description'] ?? '').toString(),
-                  requirements: (item['requirements'] ?? '').toString(),
-                  skills: skills,
-                ),
-                borderRadius: BorderRadius.circular(16),
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
+                  return InkWell(
+                    onTap: () => _showDetails(
+                      context,
+                      title: title.toString(),
+                      org: org.toString(),
+                      location: location.toString(),
+                      duration: duration.toString(),
+                      stipend: stipend.toString(),
+                      description: (item['description'] ?? '').toString(),
+                      requirements: (item['requirements'] ?? '').toString(),
+                      skills: skills,
+                    ),
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFFF0F2F5)),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.04),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              title,
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF0B1220),
-                              ),
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFFF7ED),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              duration,
-                              style: const TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF92400E),
-                              ),
-                            ),
+                    child: Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: const Color(0xFFF0F2F5)),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.04),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
                           ),
                         ],
                       ),
-                      if (org.isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          '$org • $location',
-                          style: const TextStyle(
-                            fontSize: 12.5,
-                            color: Color(0xFF667085),
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 8),
-                      Row(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            stipend,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 12.5,
-                              color: Color(0xFF16B8A6),
-                            ),
-                          ),
-                          const Spacer(),
-                          const Icon(Icons.chevron_right, size: 18, color: Color(0xFF9CA3AF)),
-                        ],
-                      ),
-                      if (skills.isNotEmpty) ...[
-                        const SizedBox(height: 10),
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
-                          children: skills.take(3).map((s) {
-                            return Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFF7F9FC),
-                                borderRadius: BorderRadius.circular(100),
-                                border: Border.all(color: const Color(0xFFE5E7EB)),
-                              ),
-                              child: Text(
-                                s.trim(),
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  color: Color(0xFF374151),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  title,
+                                  style: const TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFF0B1220),
+                                  ),
                                 ),
                               ),
-                            );
-                          }).toList(),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFFFF7ED),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  duration,
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFF92400E),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (org.isNotEmpty) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              '$org • $location',
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                color: Color(0xFF667085),
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 8),
+                          Row(
+                            children: [
+                              Text(
+                                stipend,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12.5,
+                                  color: Color(0xFF16B8A6),
+                                ),
+                              ),
+                              const Spacer(),
+                              MatchBadge(matchScore),
+                              const SizedBox(width: 6),
+                              const Icon(Icons.chevron_right, size: 18, color: Color(0xFF9CA3AF)),
+                            ],
+                          ),
+                          if (skills.isNotEmpty) ...[
+                            const SizedBox(height: 10),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: skills.take(3).map((s) {
+                                return Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFF7F9FC),
+                                    borderRadius: BorderRadius.circular(100),
+                                    border: Border.all(color: const Color(0xFFE5E7EB)),
+                                  ),
+                                  child: Text(
+                                    s.trim(),
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      color: Color(0xFF374151),
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  );
+                },
               );
             },
           );
