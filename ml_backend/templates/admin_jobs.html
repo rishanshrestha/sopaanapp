@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sopaan Admin - Jobs & Internships</title>
+    <style>
+        body { font-family: system-ui, sans-serif; background: #f8fafc; margin: 0; padding: 24px; color: #0f172a; }
+        .container { max-width: 1000px; margin: 0 auto; }
+        .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+        .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 20px; margin-bottom: 24px; }
+        input, select, textarea { width: 100%; padding: 10px; margin: 6px 0 12px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; }
+        .btn { background: #14b8a6; color: #fff; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { text-align: left; padding: 10px; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+        th { color: #475569; font-weight: 600; }
+        a { color: #0f172a; text-decoration: none; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="topbar">
+            <h1>Jobs & Internships (Firebase)</h1>
+            <a href="/">← Back to Dashboard</a>
+        </div>
+        <div class="card">
+            <h2>Add Opportunity</h2>
+            <form method="post" action="/admin/jobs/add">
+                <label>Type</label>
+                <select name="kind">
+                    <option value="internship">Internship</option>
+                    <option value="freelance">Freelance</option>
+                </select>
+                <label>Title / Role</label>
+                <input type="text" name="title" placeholder="e.g. Flutter Developer Intern" required />
+                <label>Company / Client</label>
+                <input type="text" name="company" placeholder="e.g. Sopaan Tech" required />
+                <label>Location / Budget</label>
+                <input type="text" name="location" placeholder="e.g. Remote / $500" />
+                <label>Required Skills (comma separated)</label>
+                <input type="text" name="skills_csv" placeholder="e.g. Flutter, Dart, Firebase" />
+                <label>Description</label>
+                <textarea name="description" rows="3" placeholder="Short role description..."></textarea>
+                <button type="submit" class="btn">Add to Firebase</button>
+            </form>
+        </div>
+        <div class="card">
+            <h2>Internships (__INTERNSHIPS_COUNT__)</h2>
+            <table>
+                <thead><tr><th>Title</th><th>Company</th><th>Location</th><th>Skills</th><th>Action</th></tr></thead>
+                <tbody>__INTERNSHIPS_ROWS__</tbody>
+            </table>
+        </div>
+        <div class="card">
+            <h2>Freelance (__FREELANCE_COUNT__)</h2>
+            <table>
+                <thead><tr><th>Title</th><th>Client</th><th>Budget</th><th>Skills</th><th>Action</th></tr></thead>
+                <tbody>__FREELANCE_ROWS__</tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

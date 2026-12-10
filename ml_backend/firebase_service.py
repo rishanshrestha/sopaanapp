@@ -129,4 +129,50 @@ class FirebaseManager:
         with open(data_file, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2)
 
+    def get_opportunities(self, kind: str) -> List[Dict[str, Any]]:
+        collection = "internships" if kind == "internship" else "freelance_projects"
+        if self.db is not None:
+            try:
+                docs = self.db.collection(collection).stream()
+                items = []
+                for d in docs:
+                    item = d.to_dict() or {}
+                    item["id"] = d.id
+                    items.append(item)
+                return items
+            except Exception as e:
+                print(f"[Firebase] Error reading {collection}: {e}")
+        local = self._read_local_data()
+        return list(local.get(collection, []))
+
+    def add_opportunity(self, kind: str, item: Dict[str, Any]) -> str:
+        collection = "internships" if kind == "internship" else "freelance_projects"
+        item_id = item.get("id") or os.urandom(6).hex()
+        item["id"] = item_id
+        if self.db is not None:
+            try:
+                self.db.collection(collection).document(item_id).set(item)
+                return item_id
+            except Exception as e:
+                print(f"[Firebase] Error adding to {collection}: {e}")
+        local = self._read_local_data()
+        items = list(local.get(collection, []))
+        items.append(item)
+        local[collection] = items
+        self._write_local_data(local)
+        return item_id
+
+    def delete_opportunity(self, kind: str, item_id: str):
+        collection = "internships" if kind == "internship" else "freelance_projects"
+        if self.db is not None:
+            try:
+                self.db.collection(collection).document(item_id).delete()
+                return
+            except Exception as e:
+                print(f"[Firebase] Error deleting from {collection}: {e}")
+        local = self._read_local_data()
+        items = [i for i in local.get(collection, []) if i.get("id") != item_id]
+        local[collection] = items
+        self._write_local_data(local)
+
 firebase_manager = FirebaseManager()

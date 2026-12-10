@@ -8,6 +8,7 @@ from pydantic import BaseModel
 
 from ml.ml_engine import ProjectCareerAnalyzer
 from ml.career_recommendations_ml import recommend_career_paths
+from ml.job_matching_ml import compute_job_matches
 from firebase_service import firebase_manager, PROJECT_ID
 
 app = FastAPI(title="Sopaan AI Project-to-Career & Admin Panel", version="2.1.0")
@@ -462,6 +463,7 @@ async def admin_dashboard(request: Request):
                 </div>
                 <div class="flex items-center space-x-3">
                     <span class="px-3 py-1 text-xs font-semibold rounded-full border {conn_badge}">{conn_status}</span>
+                    <a href="/admin/jobs" class="px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-lg transition shadow">Jobs &amp; Internships</a>
                     <a href="/docs" target="_blank" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-lg transition border border-slate-700">API Docs</a>
                     <a href="/logout" class="px-3.5 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-lg transition shadow">Logout</a>
                 </div>
@@ -942,6 +944,95 @@ async def set_skills(
     skill_list = [s.strip() for s in skills_csv.split(",") if s.strip()]
     firebase_manager.save_user_profile(user_id, {"skills": skill_list})
     return RedirectResponse(url=f"/admin/user/{user_id}", status_code=303)
+
+
+@app.get("/admin/jobs", response_class=HTMLResponse)
+async def admin_jobs_page(request: Request):
+    if not is_authenticated(request):
+        return RedirectResponse(url="/login", status_code=303)
+
+    internships = firebase_manager.get_opportunities("internship")
+    freelance = firebase_manager.get_opportunities("freelance")
+
+    def render_rows(items, kind):
+        if not items:
+            return '<tr><td colspan="5" style="text-align:center;color:#64748b;">No items yet.</td></tr>'
+        rows = ""
+        for item in items:
+            skills_str = ", ".join(item.get("skills", []))
+            rows += f"""
+            <tr>
+                <td><strong>{item.get("title", "")}</strong></td>
+                <td>{item.get("company", item.get("client", ""))}</td>
+                <td>{item.get("location", item.get("budget", ""))}</td>
+                <td>{skills_str}</td>
+                <td>
+                    <form method="post" action="/admin/jobs/delete" style="margin:0;">
+                        <input type="hidden" name="kind" value="{kind}"/>
+                        <input type="hidden" name="item_id" value="{item.get("id", "")}"/>
+                        <button type="submit" style="background:#ef4444;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;">Delete</button>
+                    </form>
+                </td>
+            </tr>"""
+        return rows
+
+    template_path = os.path.join(os.path.dirname(__file__), "templates", "admin_jobs.html")
+    with open(template_path, "r", encoding="utf-8") as f:
+        html = f.read()
+    html = (
+        html.replace("__INTERNSHIPS_COUNT__", str(len(internships)))
+        .replace("__INTERNSHIPS_ROWS__", render_rows(internships, "internship"))
+        .replace("__FREELANCE_COUNT__", str(len(freelance)))
+        .replace("__FREELANCE_ROWS__", render_rows(freelance, "freelance"))
+    )
+    return HTMLResponse(content=html)
+
+
+@app.post("/admin/jobs/add")
+async def admin_jobs_add(
+    request: Request,
+    kind: str = Form("internship"),
+    title: str = Form(...),
+    company: str = Form(...),
+    location: str = Form(""),
+    skills_csv: str = Form(""),
+    description: str = Form(""),
+):
+    if not is_authenticated(request):
+        return RedirectResponse(url="/login", status_code=303)
+
+    skills = [s.strip() for s in skills_csv.split(",") if s.strip()]
+    firebase_manager.add_opportunity(kind, {
+        "title": title.strip(),
+        "company": company.strip(),
+        "location": location.strip(),
+        "skills": skills,
+        "description": description.strip(),
+        "status": "Published",
+    })
+    return RedirectResponse(url="/admin/jobs", status_code=303)
+
+
+@app.post("/admin/jobs/delete")
+async def admin_jobs_delete(
+    request: Request,
+    kind: str = Form("internship"),
+    item_id: str = Form(...),
+):
+    if not is_authenticated(request):
+        return RedirectResponse(url="/login", status_code=303)
+
+    firebase_manager.delete_opportunity(kind, item_id)
+    return RedirectResponse(url="/admin/jobs", status_code=303)
+
+@app.post("/api/match-jobs")
+async def match_jobs(payload: Dict[str, Any]):
+    kind = str(payload.get("kind") or "internship")
+    skills = [str(s) for s in (payload.get("skills") or []) if str(s).strip()]
+    target_role = str(payload.get("target_role") or "")
+    opportunities = firebase_manager.get_opportunities(kind)
+    matched = compute_job_matches(skills, opportunities, target_role)
+    return {"status": "success", "kind": kind, "matches": matched}
 
 if __name__ == "__main__":
     import uvicorn

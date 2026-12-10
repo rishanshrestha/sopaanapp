@@ -7,6 +7,7 @@ import '../career_profile/career_profile_screen.dart';
 import '../components/custom_bottom_nav_bar.dart';
 import '../components/skill_section.dart';
 import '../cv_builder_screens/convert_to_cv.dart';
+import '../job/jobs_page.dart';
 import '../settings/settings.dart';
 
 //import 'screens/cv_analyzer_screen.dart';
@@ -92,6 +93,19 @@ class _HomepageState extends State<Homepage> {
           MaterialPageRoute(builder: (_) => const SettingsScreen()),
         );
         return;
+      case 'jobs':
+      case 'internships':
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const JobsPage()),
+        );
+        return;
+      case 'freelance':
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const JobsPage(initialTab: 1)),
+        );
+        return;
       default:
         Get.snackbar(
           screen.capitalizeFirst ?? screen,
@@ -143,9 +157,7 @@ class _HomepageState extends State<Homepage> {
       bottomNavigationBar: CustomBottomNavBar(
         currentIndex: _currentNavIndex,
         onTap: (index) {
-          setState(() {
-            _currentNavIndex = index;
-          });
+          if (index == 0) return;
           const labels = ['home', 'jobs', 'career', 'cv', 'profile'];
           _navigate(labels[index]);
         },

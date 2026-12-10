@@ -5,7 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
-import '../model/skill_gap_model.dart';
+import '../view/model/skill_gap_model.dart';
 
 class SkillGapRepo {
   static const String mlBaseUrl = 'http://10.0.2.2:8000';
