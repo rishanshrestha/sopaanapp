@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../components/custom_bottom_nav_bar.dart';
 import 'analyse_skills_screen.dart';
+import 'career_recommendations_screen.dart';
 import 'career_roadmap_screen.dart';
 import 'project_career_analysis_screen.dart';
 import 'skill_gap_page.dart';
@@ -245,160 +246,382 @@ class _CareerIntelligenceScreenState extends State<CareerIntelligenceScreen> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: InkWell(
-                              onTap: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => CareerRoadmapScreen(
-                                    skills: skills,
-                                    projects: projects,
-                                    targetRole: targetRole,
+                      IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Expanded(
+                              child: _buildExploreCard(
+                                emoji: '🗺️',
+                                title: 'Career Roadmap',
+                                subtitle: 'Step-by-step path to your goal',
+                                bgColor: const Color(0xFFECFBF6),
+                                borderColor: const Color(0xFFC8EDE2),
+                                accentColor: const Color(0xFF2AA895),
+                                onTap: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => CareerRoadmapScreen(
+                                      skills: skills,
+                                      projects: projects,
+                                      targetRole: targetRole,
+                                    ),
                                   ),
-                                ),
-                              ),
-                              borderRadius: BorderRadius.circular(20),
-                              child: Container(
-                                padding: const EdgeInsets.all(18),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFECFBF6),
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(
-                                    color: const Color(0xFFC8EDE2),
-                                    width: 1.2,
-                                  ),
-                                ),
-                                child: const Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      '🗺️',
-                                      style: TextStyle(fontSize: 30),
-                                    ),
-                                    SizedBox(height: 14),
-                                    Text(
-                                      'Career Roadmap',
-                                      style: TextStyle(
-                                        fontSize: 15.5,
-                                        fontWeight: FontWeight.w700,
-                                        color: _ink,
-                                      ),
-                                    ),
-                                    SizedBox(height: 6),
-                                    Text(
-                                      'Step-by-step path to your goal',
-                                      style: TextStyle(
-                                        fontSize: 12.5,
-                                        color: _muted,
-                                        height: 1.35,
-                                      ),
-                                    ),
-                                    SizedBox(height: 12),
-                                    Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Text(
-                                          'Explore',
-                                          style: TextStyle(
-                                            fontSize: 13.5,
-                                            fontWeight: FontWeight.w700,
-                                            color: Color(0xFF2AA895),
-                                          ),
-                                        ),
-                                        SizedBox(width: 2),
-                                        Icon(
-                                          Icons.chevron_right_rounded,
-                                          size: 18,
-                                          color: Color(0xFF2AA895),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
                                 ),
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: InkWell(
-                              onTap: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => const SkillGapPage(),
-                                ),
-                              ),
-                              borderRadius: BorderRadius.circular(20),
-                              child: Container(
-                                padding: const EdgeInsets.all(18),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFF3F4FF),
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(
-                                    color: const Color(0xFFDDE0FF),
-                                    width: 1.2,
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: _buildExploreCard(
+                                emoji: '📊',
+                                title: 'Skill Gap Analysis',
+                                subtitle: 'See what you need to develop',
+                                bgColor: const Color(0xFFF4F3FF),
+                                borderColor: const Color(0xFFDFDCFE),
+                                accentColor: const Color(0xFF525AE3),
+                                onTap: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const SkillGapPage(),
                                   ),
-                                ),
-                                child: const Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      '📊',
-                                      style: TextStyle(fontSize: 30),
-                                    ),
-                                    SizedBox(height: 14),
-                                    Text(
-                                      'Skill Gap Analysis',
-                                      style: TextStyle(
-                                        fontSize: 15.5,
-                                        fontWeight: FontWeight.w700,
-                                        color: _ink,
-                                      ),
-                                    ),
-                                    SizedBox(height: 6),
-                                    Text(
-                                      'See what you need to develop',
-                                      style: TextStyle(
-                                        fontSize: 12.5,
-                                        color: _muted,
-                                        height: 1.35,
-                                      ),
-                                    ),
-                                    SizedBox(height: 12),
-                                    Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Text(
-                                          'Explore',
-                                          style: TextStyle(
-                                            fontSize: 13.5,
-                                            fontWeight: FontWeight.w700,
-                                            color: _indigo,
-                                          ),
-                                        ),
-                                        SizedBox(width: 2),
-                                        Icon(
-                                          Icons.chevron_right_rounded,
-                                          size: 18,
-                                          color: _indigo,
-                                        ),
-                                      ],
-                                    ),
-                                  ],
                                 ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Expanded(
+                              child: _buildExploreCard(
+                                emoji: '📚',
+                                title: 'Learning Plan',
+                                subtitle: 'Personalized course recommendations',
+                                bgColor: const Color(0xFFFFF9EE),
+                                borderColor: const Color(0xFFFCE8C8),
+                                accentColor: const Color(0xFFD9822B),
+                                onTap: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => CareerRoadmapScreen(
+                                      skills: skills,
+                                      projects: projects,
+                                      targetRole: targetRole,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: _buildExploreCard(
+                                emoji: '🧭',
+                                title: 'Career Paths',
+                                subtitle: 'Explore roles that match your skills',
+                                bgColor: const Color(0xFFFFF5F2),
+                                borderColor: const Color(0xFFFBDCD3),
+                                accentColor: const Color(0xFFD95338),
+                                onTap: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        const CareerRecommendationsScreen(),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 22),
+                      _buildCareerStrengthsCard(skills, targetRole),
+                      const SizedBox(height: 22),
+                      _buildQuickAccessSection(
+                        context,
+                        skills: skills,
+                        projects: projects,
+                        targetRole: targetRole,
                       ),
                     ],
                   ),
                 );
               },
             ),
+    );
+  }
+
+  Widget _buildCareerStrengthsCard(List<String> skills, String targetRole) {
+    final topSkills = skills;
+    const colors = [
+      Color(0xFF2AA895),
+      Color(0xFF5B6CFF),
+      Color(0xFF34B368),
+    ];
+    const baseScores = [82, 75, 88];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Career Strengths',
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: _ink,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0xFFE2E8F0)),
+          ),
+          child: topSkills.isEmpty
+              ? const Text(
+                  'Add skills to your profile to highlight your career strengths.',
+                  style: TextStyle(fontSize: 13, color: _muted),
+                )
+              : Column(
+                  children: [
+                    for (var i = 0; i < topSkills.length; i++) ...[
+                      if (i > 0) const SizedBox(height: 16),
+                      _buildStrengthRow(
+                        label: topSkills[i],
+                        percent: baseScores[i % baseScores.length],
+                        color: colors[i % colors.length],
+                      ),
+                    ],
+                  ],
+                ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStrengthRow({
+    required String label,
+    required int percent,
+    required Color color,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: _ink,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            Text(
+              '$percent%',
+              style: TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w700,
+                color: color,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: LinearProgressIndicator(
+            value: percent / 100.0,
+            minHeight: 7,
+            backgroundColor: const Color(0xFFF1F5F9),
+            valueColor: AlwaysStoppedAnimation<Color>(color),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildQuickAccessSection(
+    BuildContext context, {
+    required List<String> skills,
+    required List<String> projects,
+    required String targetRole,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Quick Access',
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: _ink,
+          ),
+        ),
+        const SizedBox(height: 12),
+        _buildQuickAccessTile(
+          emoji: '🎓',
+          title: 'Find Matching Internships',
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const CareerRecommendationsScreen(),
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        _buildQuickAccessTile(
+          emoji: '🎤',
+          title: 'Practice Mock Interview',
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => CareerRoadmapScreen(
+                skills: skills,
+                projects: projects,
+                targetRole: targetRole,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        _buildQuickAccessTile(
+          emoji: '💡',
+          title: 'Project-to-Job Analyzer',
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const ProjectCareerAnalysisScreen(),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildQuickAccessTile({
+    required String emoji,
+    required String title,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: const Color(0xFFE2E8F0)),
+          ),
+          child: Row(
+            children: [
+              Text(emoji, style: const TextStyle(fontSize: 22)),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w600,
+                    color: _ink,
+                  ),
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded, color: _muted),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildExploreCard({
+    required String emoji,
+    required String title,
+    required String subtitle,
+    required Color bgColor,
+    required Color borderColor,
+    required Color accentColor,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: bgColor,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: borderColor,
+              width: 1.2,
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                emoji,
+                style: const TextStyle(fontSize: 30),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: _ink,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                subtitle,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: _muted,
+                  height: 1.35,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Explore',
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: accentColor,
+                    ),
+                  ),
+                  const SizedBox(width: 2),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    size: 18,
+                    color: accentColor,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 

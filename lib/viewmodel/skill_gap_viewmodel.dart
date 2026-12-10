@@ -91,10 +91,14 @@ class SkillGapViewModel extends GetxController {
           ? ml.insights.first
           : _buildInsight(role, profile.skills, missing);
 
+      final haveList = profile.skills.isNotEmpty
+          ? List<String>.from(profile.skills)
+          : matchedReq.map((r) => r.name).toList();
+
       final result = SkillGapResult(
         targetRole: role,
         readiness: readinessValue,
-        haveSkills: matchedReq.map((r) => r.name).toList(),
+        haveSkills: haveList,
         gapSkills: missing,
         insight: insightText,
         nextAction: ml?.nextAction ?? '',

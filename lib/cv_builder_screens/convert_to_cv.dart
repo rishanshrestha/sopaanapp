@@ -20,6 +20,7 @@ class CVFromProfileScreen extends StatefulWidget {
 
 class _CVFromProfileScreenState extends State<CVFromProfileScreen> {
   bool _saving = false;
+  Map<String, dynamic>? _latestCv;
 
   DocumentReference<Map<String, dynamic>>? get _doc {
     final uid = FirebaseAuth.instance.currentUser?.uid;
@@ -205,56 +206,389 @@ class _CVFromProfileScreenState extends State<CVFromProfileScreen> {
   }
 
   Widget _cvCard(Map<String, dynamic> cv) {
-    final contact = [
-      cv['email'],
-      cv['phone'],
-      cv['location'],
-      cv['linkedin'],
-      cv['github'],
-    ].where((e) => e != null && e.toString().isNotEmpty).join('  ·  ');
+    final fullName = (cv['fullName'] ?? '').toString();
+    final targetRole = (cv['targetRole'] ?? '').toString();
+    final email = (cv['email'] ?? '').toString();
+    final phone = (cv['phone'] ?? '').toString();
+    final location = (cv['location'] ?? '').toString();
+    final skillList = List<String>.from(cv['skillList'] ?? []);
+    final educationItems = List<String>.from(cv['educationItems'] ?? []);
+    final experienceItems = List<String>.from(cv['experienceItems'] ?? []);
+    final projectItems = List<String>.from(cv['projectItems'] ?? []);
+    final certificationItems =
+        List<String>.from(cv['certificationItems'] ?? []);
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFF0F2F5)),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFE5EDF5)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
+      clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(cv['fullName'] as String,
-              style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF0B1220))),
-          if ((cv['targetRole'] as String).isNotEmpty) ...[
-            const SizedBox(height: 2),
-            Text(cv['targetRole'] as String,
-                style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF16B8A6))),
-          ],
-          if (contact.isNotEmpty) ...[
-            const SizedBox(height: 4),
-            Text(contact,
-                style: const TextStyle(fontSize: 11.5, color: Color(0xFF667085))),
-          ],
-          _section('SKILLS', List<String>.from(cv['skillList']),
-              'No skills added yet.',
-              chips: true),
-          _section('EDUCATION', List<String>.from(cv['educationItems']),
-              'No education added yet.'),
-          _section('EXPERIENCE', List<String>.from(cv['experienceItems']),
-              'No experience added yet.'),
-          _section('PROJECTS', List<String>.from(cv['projectItems']),
-              'No projects added yet.'),
-          _section('CERTIFICATIONS', List<String>.from(cv['certificationItems']),
-              'No certifications added yet.'),
+          // Top gradient header
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(18),
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Color(0xFF8BECE2),
+                  Color(0xFFCFF7F3),
+                  Color(0xFFF0FDFC),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Container(
+                      width: 68,
+                      height: 68,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF14B8A6),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 3),
+                      ),
+                      child: const Icon(
+                        Icons.person_rounded,
+                        size: 38,
+                        color: Colors.white,
+                      ),
+                    ),
+                    Positioned(
+                      right: -2,
+                      bottom: -2,
+                      child: Container(
+                        padding: const EdgeInsets.all(2),
+                        decoration: const BoxDecoration(
+                          color: Color(0xFF0F172A),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.verified_rounded,
+                          size: 14,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        fullName.isNotEmpty ? fullName : 'Your Name',
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF0B1220),
+                        ),
+                      ),
+                      if (targetRole.isNotEmpty) ...[
+                        const SizedBox(height: 3),
+                        Row(
+                          children: [
+                            const Icon(Icons.person_outline_rounded,
+                                size: 14, color: Color(0xFF14B8A6)),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                targetRole,
+                                style: const TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF14B8A6),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                      if (email.isNotEmpty || phone.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Wrap(
+                          spacing: 10,
+                          runSpacing: 2,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            if (email.isNotEmpty)
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.email_outlined,
+                                      size: 13, color: Color(0xFF1E293B)),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    email,
+                                    style: const TextStyle(
+                                      fontSize: 11.5,
+                                      color: Color(0xFF1E293B),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            if (phone.isNotEmpty)
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.phone_outlined,
+                                      size: 13, color: Color(0xFF14B8A6)),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    phone,
+                                    style: const TextStyle(
+                                      fontSize: 11.5,
+                                      color: Color(0xFF1E293B),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                          ],
+                        ),
+                      ],
+                      if (location.isNotEmpty) ...[
+                        const SizedBox(height: 3),
+                        Row(
+                          children: [
+                            const Icon(Icons.location_on_outlined,
+                                size: 13, color: Color(0xFF14B8A6)),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                location,
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  color: Color(0xFF1E293B),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // Body sections
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _styledSectionHeader(Icons.star_rounded, 'SKILLS'),
+                const SizedBox(height: 10),
+                if (skillList.isEmpty)
+                  const Text('No skills added yet.',
+                      style: TextStyle(fontSize: 12, color: Color(0xFF667085)))
+                else
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: skillList
+                        .map(
+                          (s) => Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF1F5F9),
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                            child: Text(
+                              s,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                                color: Color(0xFF1E293B),
+                              ),
+                            ),
+                          ),
+                        )
+                        .toList(),
+                  ),
+
+                const SizedBox(height: 18),
+                _styledSectionHeader(Icons.school_rounded, 'EDUCATION'),
+                const SizedBox(height: 8),
+                _styledItemList(
+                  educationItems,
+                  Icons.account_balance_rounded,
+                  'No education added yet.',
+                ),
+
+                const SizedBox(height: 16),
+                _styledSectionHeader(Icons.work_rounded, 'EXPERIENCE'),
+                const SizedBox(height: 8),
+                _styledItemList(
+                  experienceItems,
+                  Icons.calendar_today_rounded,
+                  'No experience added yet.',
+                ),
+
+                const SizedBox(height: 16),
+                _styledSectionHeader(Icons.rocket_launch_rounded, 'PROJECTS'),
+                const SizedBox(height: 8),
+                if (projectItems.isEmpty)
+                  const Center(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(vertical: 10),
+                      child: Column(
+                        children: [
+                          Icon(Icons.laptop_mac_rounded,
+                              size: 36, color: Color(0xFFCBD5E1)),
+                          SizedBox(height: 6),
+                          Text(
+                            'No projects added yet.',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF0B1220),
+                            ),
+                          ),
+                          SizedBox(height: 2),
+                          Text(
+                            'Add your projects to showcase your work',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              color: Color(0xFF667085),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                else
+                  _styledItemList(
+                    projectItems,
+                    Icons.code_rounded,
+                    'No projects added yet.',
+                  ),
+
+                const SizedBox(height: 16),
+                _styledSectionHeader(
+                    Icons.workspace_premium_rounded, 'CERTIFICATIONS'),
+                const SizedBox(height: 8),
+                _styledItemList(
+                  certificationItems,
+                  Icons.emoji_events_rounded,
+                  'No certifications added yet.',
+                ),
+
+                const SizedBox(height: 18),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFF14B8A6), Color(0xFF0EA5E9)],
+                      ),
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    child: ElevatedButton.icon(
+                      onPressed: () => _save(cv),
+                      icon: const Icon(Icons.download_rounded,
+                          size: 18, color: Colors.white),
+                      label: const Text(
+                        'Download CV',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        shadowColor: Colors.transparent,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
+    );
+  }
+
+  Widget _styledSectionHeader(IconData icon, String title) {
+    return Row(
+      children: [
+        Icon(icon, size: 18, color: const Color(0xFF14B8A6)),
+        const SizedBox(width: 8),
+        Text(
+          title,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.6,
+            color: Color(0xFF0B1220),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _styledItemList(
+      List<String> items, IconData icon, String emptyText) {
+    if (items.isEmpty) {
+      return Text(emptyText,
+          style: const TextStyle(fontSize: 12, color: Color(0xFF667085)));
+    }
+    return Column(
+      children: items
+          .map(
+            (item) => Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: const Color(0xFFEEF8F7),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                children: [
+                  Icon(icon, size: 17, color: const Color(0xFF14B8A6)),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      item,
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF0B1220),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          )
+          .toList(),
     );
   }
 
@@ -297,6 +631,16 @@ class _CVFromProfileScreenState extends State<CVFromProfileScreen> {
               );
             },
           ),
+          IconButton(
+            icon: const Icon(Icons.visibility_outlined, color: Color(0xFF111827)),
+            tooltip: 'View CV',
+            onPressed: () {
+              if (_latestCv != null) {
+                _showCvPreview(_latestCv!);
+              }
+            },
+          )
+          
         ],
       ),
       body: doc == null
@@ -363,53 +707,26 @@ class _CVFromProfileScreenState extends State<CVFromProfileScreen> {
                 const SizedBox(height: 12),
                 SizedBox(
                   width: double.infinity,
-                  height: 46,
+                  height: 48,
                   child: OutlinedButton.icon(
                     onPressed: () => _showCvPreview(cv),
                     icon: const Icon(Icons.visibility_outlined,
-                        size: 18, color: Color(0xFF0B1220)),
+                        size: 18, color: Color(0xFF0B5D56)),
                     label: const Text(
                       'View CV',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF0B1220),
+                        color: Color(0xFF0B5D56),
                       ),
                     ),
                     style: OutlinedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      side: const BorderSide(color: Color(0xFFD0D5DD)),
+                      backgroundColor: const Color(0xFFE8FAF7),
+                      side: const BorderSide(color: Color(0xFF45C7B6)),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(24),
                       ),
                     ),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                _cvCard(cv),
-                const SizedBox(height: 18),
-                SizedBox(
-                  width: double.infinity,
-                  height: 52,
-                  child: ElevatedButton(
-                    onPressed: _saving ? null : () => _save(cv),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0B1220),
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12)),
-                    ),
-                    child: _saving
-                        ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                            strokeWidth: 2, color: Colors.white))
-                        : const Text('Save CV',
-                        style: TextStyle(
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white)),
                   ),
                 ),
               ],

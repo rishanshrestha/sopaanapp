@@ -7,6 +7,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse
 from pydantic import BaseModel
 
 from ml.ml_engine import ProjectCareerAnalyzer
+from ml.career_recommendations_ml import recommend_career_paths
 from firebase_service import firebase_manager, PROJECT_ID
 
 app = FastAPI(title="Sopaan AI Project-to-Career & Admin Panel", version="2.1.0")
@@ -125,6 +126,27 @@ async def career_roadmap(req: AnalysisRequest):
         "roadmap": roadmap,
     }
 
+@app.post("/api/career-recommendations")
+async def career_recommendations(req: AnalysisRequest):
+    recommendations = recommend_career_paths(
+        req.projects, req.skills, req.target_role or ""
+    )
+    if req.user_id and req.user_id != "guest":
+        firebase_manager.save_user_profile(
+            req.user_id,
+            {
+                "careerRecommendations": recommendations,
+                "skills": req.skills,
+                "projects": req.projects,
+                "targetRole": req.target_role,
+            },
+        )
+    return {
+        "status": "success",
+        "user_id": req.user_id,
+        "recommendations": recommendations,
+    }
+
 @app.post("/admin/user/{user_id}/toggle-roadmap")
 async def toggle_user_roadmap(user_id: str, show: bool = True):
     firebase_manager.save_user_profile(user_id, {"showCareerRoadmap": show})
@@ -202,6 +224,57 @@ async def delete_roadmap_step(user_id: str, step_index: int = Form(...)):
             steps.pop(step_index)
             roadmap["steps"] = steps
             firebase_manager.save_user_profile(user_id, {"careerRoadmap": roadmap})
+    return RedirectResponse(url=f"/admin/user/{user_id}", status_code=303)
+
+@app.post("/admin/user/{user_id}/add-career-recommendation")
+async def add_career_recommendation(
+    user_id: str,
+    roleTitle: str = Form(...),
+    category: str = Form("General Tech"),
+    matchScore: int = Form(75),
+    description: str = Form(""),
+):
+    user = firebase_manager.get_user_by_id(user_id) or {}
+    recs = list(user.get("careerRecommendations") or [])
+    recs.append({
+        "id": str(uuid.uuid4())[:8],
+        "roleTitle": roleTitle.strip(),
+        "category": category.strip(),
+        "matchScore": max(0, min(100, matchScore)),
+        "description": description.strip(),
+        "matchingSkills": [],
+        "missingSkills": [],
+        "roadmapSteps": [],
+    })
+    firebase_manager.save_user_profile(user_id, {"careerRecommendations": recs})
+    return RedirectResponse(url=f"/admin/user/{user_id}", status_code=303)
+
+@app.post("/admin/user/{user_id}/update-career-recommendation")
+async def update_career_recommendation(
+    user_id: str,
+    rec_index: int = Form(...),
+    roleTitle: str = Form(...),
+    category: str = Form("General Tech"),
+    matchScore: int = Form(75),
+    description: str = Form(""),
+):
+    user = firebase_manager.get_user_by_id(user_id) or {}
+    recs = list(user.get("careerRecommendations") or [])
+    if 0 <= rec_index < len(recs):
+        recs[rec_index]["roleTitle"] = roleTitle.strip()
+        recs[rec_index]["category"] = category.strip()
+        recs[rec_index]["matchScore"] = max(0, min(100, matchScore))
+        recs[rec_index]["description"] = description.strip()
+        firebase_manager.save_user_profile(user_id, {"careerRecommendations": recs})
+    return RedirectResponse(url=f"/admin/user/{user_id}", status_code=303)
+
+@app.post("/admin/user/{user_id}/delete-career-recommendation")
+async def delete_career_recommendation(user_id: str, rec_index: int = Form(...)):
+    user = firebase_manager.get_user_by_id(user_id) or {}
+    recs = list(user.get("careerRecommendations") or [])
+    if 0 <= rec_index < len(recs):
+        recs.pop(rec_index)
+        firebase_manager.save_user_profile(user_id, {"careerRecommendations": recs})
     return RedirectResponse(url=f"/admin/user/{user_id}", status_code=303)
 
 @app.post("/api/convert-to-cv-evidence")

@@ -10,6 +10,7 @@ import '../cv_builder_screens/experience_screen.dart';
 import '../cv_builder_screens/add_my_project.dart';
 import '../settings/settings.dart';
 import '../view/repo/user_repository.dart';
+import 'career_recommendations_screen.dart';
 import 'project_career_analysis_screen.dart';
 
 class CareerProfileScreen extends StatelessWidget {
@@ -632,6 +633,74 @@ class CareerProfileScreen extends StatelessWidget {
                       ),
 
                       const SizedBox(height: 16),
+
+                      // ── AI Career Path Recommendations Action Card ──
+                      InkWell(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const CareerRecommendationsScreen(),
+                            ),
+                          );
+                        },
+                        borderRadius: BorderRadius.circular(18),
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFEFF6FF),
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(color: const Color(0xFFBFDBFE)),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFDBEAFE),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: const Icon(
+                                  Icons.explore_rounded,
+                                  color: Color(0xFF2563EB),
+                                  size: 20,
+                                ),
+                              ),
+                              const SizedBox(width: 14),
+                              const Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Career Path Recommendations',
+                                      style: TextStyle(
+                                        fontSize: 14.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: Color(0xFF1E3A8A),
+                                      ),
+                                    ),
+                                    SizedBox(height: 2),
+                                    Text(
+                                      'AI-matched career roles, salaries & skill gap roadmaps',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: Color(0xFF1E40AF),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const Icon(
+                                Icons.chevron_right,
+                                color: Color(0xFF2563EB),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 12),
 
                       // ── AI Project-to-Career Analysis Action Card ──
                       InkWell(
