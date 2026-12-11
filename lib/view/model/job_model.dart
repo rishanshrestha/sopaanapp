@@ -4,9 +4,15 @@ class JobModel {
   final String company;
   final String location;
   final String type;
+  final String experienceLevel;
+  final double minSalary;
+  final double maxSalary;
+  final String salaryText;
   final int matchScore;
   final List<String> requirements;
   final String description;
+  final bool isSaved;
+  final String postedDate;
 
   const JobModel({
     required this.id,
@@ -14,18 +20,36 @@ class JobModel {
     this.company = '',
     this.location = 'Nepal',
     this.type = 'Full-time',
+    this.experienceLevel = 'Mid level',
+    this.minSalary = 0.0,
+    this.maxSalary = 0.0,
+    this.salaryText = '',
     this.matchScore = 90,
     this.requirements = const [],
     this.description = '',
+    this.isSaved = false,
+    this.postedDate = 'Just now',
   });
 
-  factory JobModel.fromMap(Map<String, dynamic> map, {String? id}) {
+  factory JobModel.fromMap(Map<String, dynamic> map, {String? id, bool isSaved = false}) {
     List<String> toList(dynamic val) {
       if (val is List) {
         return val.map((e) => e.toString().trim()).where((e) => e.isNotEmpty).toList();
+      } else if (val is String && val.isNotEmpty) {
+        return val.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
       }
       return const [];
     }
+
+    final minSal = (map['minSalary'] as num?)?.toDouble() ??
+        (map['salary'] as num?)?.toDouble() ??
+        0.0;
+    final maxSal = (map['maxSalary'] as num?)?.toDouble() ?? minSal;
+    final salText = map['salaryText']?.toString() ??
+        map['salary']?.toString() ??
+        (minSal > 0
+            ? '\$${minSal.toStringAsFixed(0)} - \$${maxSal.toStringAsFixed(0)}'
+            : 'Competitive');
 
     return JobModel(
       id: id ?? (map['id'] ?? '').toString(),
@@ -33,9 +57,15 @@ class JobModel {
       company: (map['company'] ?? 'Company').toString(),
       location: (map['location'] ?? 'Nepal').toString(),
       type: (map['type'] ?? 'Full-time').toString(),
+      experienceLevel: (map['experienceLevel'] ?? map['level'] ?? 'Mid level').toString(),
+      minSalary: minSal,
+      maxSalary: maxSal,
+      salaryText: salText,
       matchScore: (map['matchScore'] is num) ? (map['matchScore'] as num).toInt() : 90,
       requirements: toList(map['requirements'] ?? map['skills']),
       description: (map['description'] ?? '').toString(),
+      isSaved: isSaved || (map['isSaved'] == true),
+      postedDate: (map['postedDate'] ?? 'Recently').toString(),
     );
   }
 
@@ -46,10 +76,50 @@ class JobModel {
       'company': company,
       'location': location,
       'type': type,
+      'experienceLevel': experienceLevel,
+      'minSalary': minSalary,
+      'maxSalary': maxSalary,
+      'salaryText': salaryText,
       'matchScore': matchScore,
       'requirements': requirements,
       'description': description,
+      'isSaved': isSaved,
+      'postedDate': postedDate,
     };
+  }
+
+  JobModel copyWith({
+    String? id,
+    String? title,
+    String? company,
+    String? location,
+    String? type,
+    String? experienceLevel,
+    double? minSalary,
+    double? maxSalary,
+    String? salaryText,
+    int? matchScore,
+    List<String>? requirements,
+    String? description,
+    bool? isSaved,
+    String? postedDate,
+  }) {
+    return JobModel(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      company: company ?? this.company,
+      location: location ?? this.location,
+      type: type ?? this.type,
+      experienceLevel: experienceLevel ?? this.experienceLevel,
+      minSalary: minSalary ?? this.minSalary,
+      maxSalary: maxSalary ?? this.maxSalary,
+      salaryText: salaryText ?? this.salaryText,
+      matchScore: matchScore ?? this.matchScore,
+      requirements: requirements ?? this.requirements,
+      description: description ?? this.description,
+      isSaved: isSaved ?? this.isSaved,
+      postedDate: postedDate ?? this.postedDate,
+    );
   }
 }
 

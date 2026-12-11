@@ -1,16 +1,13 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import '../authentication/login.dart';
-import '../career_profile/career_profile_screen.dart';
+
 import '../components/custom_bottom_nav_bar.dart';
-import '../settings/settings.dart';
 
 /// Standalone screen: pulls everything the user has added to their profile
 /// (skills, projects, education, experience, certifications) from Firestore
 /// (users/{uid}) and builds it into a CV, live. "Save CV" stores the CV in
 /// the same `user_cvs` collection the existing CV builder uses.
-/// No other project files are needed.
 class CVFromProfileScreen extends StatefulWidget {
   const CVFromProfileScreen({super.key});
 
@@ -113,7 +110,6 @@ class _CVFromProfileScreenState extends State<CVFromProfileScreen> {
 
       final data = {
         ...cv,
-        // Flat fields so the existing admin console still reads this CV.
         'userId': uid,
         'userEmail': cv['email'],
         'userName': cv['fullName'],
@@ -138,71 +134,8 @@ class _CVFromProfileScreenState extends State<CVFromProfileScreen> {
   }
 
   void _snack(String msg) {
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
-  }
-
-  // ── UI pieces ─────────────────────────────────────────────────────────────
-  Widget _section(String title, List<String> items, String emptyHint,
-      {bool chips = false}) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Divider(height: 22, color: Color(0xFFF0F2F5)),
-        Text(title,
-            style: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.8,
-                color: Color(0xFF16B8A6))),
-        const SizedBox(height: 6),
-        if (items.isEmpty)
-          Text(emptyHint,
-              style: const TextStyle(
-                  fontSize: 12,
-                  fontStyle: FontStyle.italic,
-                  color: Color(0xFF9CA3AF)))
-        else if (chips)
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: items
-                .map((s) => Container(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF7F9FC),
-                borderRadius: BorderRadius.circular(100),
-                border: Border.all(color: const Color(0xFFE5E7EB)),
-              ),
-              child: Text(s,
-                  style: const TextStyle(
-                      fontSize: 12, color: Color(0xFF374151))),
-            ))
-                .toList(),
-          )
-        else
-          for (final item in items)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 5),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Padding(
-                    padding: EdgeInsets.only(top: 6, right: 8),
-                    child: Icon(Icons.circle, size: 5, color: Color(0xFF667085)),
-                  ),
-                  Expanded(
-                    child: Text(item,
-                        style: const TextStyle(
-                            fontSize: 12.5,
-                            height: 1.4,
-                            color: Color(0xFF111827))),
-                  ),
-                ],
-              ),
-            ),
-      ],
-    );
   }
 
   Widget _cvCard(Map<String, dynamic> cv) {
@@ -506,12 +439,21 @@ class _CVFromProfileScreenState extends State<CVFromProfileScreen> {
                       borderRadius: BorderRadius.circular(24),
                     ),
                     child: ElevatedButton.icon(
-                      onPressed: () => _save(cv),
-                      icon: const Icon(Icons.download_rounded,
-                          size: 18, color: Colors.white),
-                      label: const Text(
-                        'Download CV',
-                        style: TextStyle(
+                      onPressed: _saving ? null : () => _save(cv),
+                      icon: _saving
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Icon(Icons.download_rounded,
+                              size: 18, color: Colors.white),
+                      label: Text(
+                        _saving ? 'Saving...' : 'Download CV',
+                        style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
                           color: Colors.white,
@@ -605,166 +547,42 @@ class _CVFromProfileScreenState extends State<CVFromProfileScreen> {
           icon: const Icon(Icons.arrow_back, color: Color(0xFF111827)),
           onPressed: () => Navigator.maybePop(context),
         ),
-        title: const Text('My CV',
-            style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: Color(0xFF0B1220))),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.person_outline, color: Color(0xFF111827)),
-            tooltip: 'Career Profile',
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const CareerProfileScreen()),
-              );
-            },
-          ),
-          IconButton(
-            icon: const Icon(Icons.settings_outlined, color: Color(0xFF111827)),
-            tooltip: 'Settings',
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const SettingsScreen()),
-              );
-            },
-          ),
-          IconButton(
-            icon: const Icon(Icons.visibility_outlined, color: Color(0xFF111827)),
-            tooltip: 'View CV',
-            onPressed: () {
-              if (_latestCv != null) {
-                _showCvPreview(_latestCv!);
-              }
-            },
-          )
-          
-        ],
-      ),
-      body: doc == null
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 32),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.lock_outline_rounded, size: 54, color: Color(0xFF94A3B8)),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'Log in to build your CV',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF0B1220),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Sign in to pull your experience, education, skills, and certifications into a live CV.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 13, color: Color(0xFF667085)),
-                    ),
-                    const SizedBox(height: 24),
-                    ElevatedButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (_) => const Login()),
-                        );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF16B8A6),
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      ),
-                      child: const Text('Go to Login', style: TextStyle(fontWeight: FontWeight.w600)),
-                    ),
-                  ],
-                ),
-              ),
-            )
-          : StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-        stream: doc.snapshots(),
-        builder: (context, snap) {
-          if (snap.connectionState == ConnectionState.waiting &&
-              !snap.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final cv = _buildCv(snap.data?.data() ?? {});
-          return SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Built automatically from your profile. Anything you add or remove updates this CV instantly.',
-                  style:
-                  TextStyle(fontSize: 12.5, color: Color(0xFF667085)),
-                ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  width: double.infinity,
-                  height: 48,
-                  child: OutlinedButton.icon(
-                    onPressed: () => _showCvPreview(cv),
-                    icon: const Icon(Icons.visibility_outlined,
-                        size: 18, color: Color(0xFF0B5D56)),
-                    label: const Text(
-                      'View CV',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF0B5D56),
-                      ),
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor: const Color(0xFFE8FAF7),
-                      side: const BorderSide(color: Color(0xFF45C7B6)),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(24),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-      bottomNavigationBar: const CustomBottomNavBar(
-        currentIndex: 3,
-      ),
-    );
-  }
-
-  void _showCvPreview(Map<String, dynamic> cv) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        fullscreenDialog: true,
-        builder: (context) => Scaffold(
-          backgroundColor: const Color(0xFFF6F8FA),
-          appBar: AppBar(
-            backgroundColor: const Color(0xFFF6F8FA),
-            elevation: 0,
-            iconTheme: const IconThemeData(color: Color(0xFF0B1220)),
-            title: const Text(
-              'CV Preview',
-              style: TextStyle(
-                color: Color(0xFF0B1220),
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          body: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
-            child: _cvCard(cv),
+        title: const Text(
+          'My CV',
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF0B1220),
           ),
         ),
       ),
+      bottomNavigationBar: const CustomBottomNavBar(currentIndex: 3),
+      body: doc == null
+          ? const Center(child: Text('Please log in first.'))
+          : StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+              stream: doc.snapshots(),
+              builder: (context, snap) {
+                if (snap.connectionState == ConnectionState.waiting &&
+                    _latestCv == null) {
+                  return const Center(
+                    child: CircularProgressIndicator(color: Color(0xFF14B8A6)),
+                  );
+                }
+
+                final profile = snap.data?.data() ?? {};
+                final cv = _buildCv(profile);
+                _latestCv = cv;
+
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+                  child: Column(
+                    children: [
+                      _cvCard(cv),
+                    ],
+                  ),
+                );
+              },
+            ),
     );
   }
 }
