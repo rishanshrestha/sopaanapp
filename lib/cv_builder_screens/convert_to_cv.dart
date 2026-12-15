@@ -6,6 +6,9 @@ import '../career_profile/career_profile_screen.dart';
 import '../components/custom_bottom_nav_bar.dart';
 import '../settings/settings.dart';
 import 'build_my_cv_screen.dart';
+import 'package:flutter/services.dart';
+import '../model/build_my_cv_model.dart';
+import '../viewmodel/build_my_cv_viewmodel.dart';
 
 /// Standalone screen: pulls everything the user has added to their profile
 /// (skills, projects, education, experience, certifications) from Firestore
@@ -735,30 +738,53 @@ class _CVFromProfileScreenState extends State<CVFromProfileScreen> {
                   children: [
                     Expanded(
                       child: BuildMyCvCard(
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => BuildMyCvScreen(
-                              fullName: cv['fullName'] == 'Your Name'
-                                  ? ''
-                                  : (cv['fullName'] ?? '').toString(),
-                              email: (cv['email'] ?? '').toString(),
-                              phone: (cv['phone'] ?? '').toString(),
-                              location: (cv['location'] ?? '').toString(),
-                              linkedin: (cv['linkedin'] ?? '').toString(),
-                              github: (cv['github'] ?? '').toString(),
-                              skills: List<String>.from(cv['skillList'] ?? []),
-                              educationItems:
-                              List<String>.from(cv['educationItems'] ?? []),
-                              projectItems:
-                              List<String>.from(cv['projectItems'] ?? []),
-                              experienceItems:
-                              List<String>.from(cv['experienceItems'] ?? []),
-                              certificationItems: List<String>.from(
-                                  cv['certificationItems'] ?? []),
+                        onTap: () {
+                          final vm = CvBuilderViewModel(
+                            initialCv: CvBuilderModel.fromMap(cv),
+                          );
+
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => BuildMyCvScreen(
+                                fullName: vm.cv.fullName == 'Your Name' ? '' : vm.cv.fullName,
+                                email: vm.cv.email,
+                                phone: vm.cv.phone,
+                                location: vm.cv.location,
+                                linkedin: vm.cv.linkedin,
+                                github: vm.cv.github,
+                                skills: vm.cv.skills,
+                                educationItems: vm.cv.educationItems,
+                                projectItems: vm.cv.projectItems,
+                                experienceItems: vm.cv.experienceItems,
+                                certificationItems: vm.cv.certificationItems,
+                                onSave: (data) async {
+                                  final ok = await vm.saveCv(data);
+                                  if (!context.mounted) return;
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        ok
+                                            ? (vm.successMessage ?? 'CV saved!')
+                                            : (vm.errorMessage ?? 'Could not save CV'),
+                                      ),
+                                    ),
+                                  );
+                                },
+                                onAiSuggestions: (section) => vm.fetchAiSuggestions(section),
+                                onDownload: () async {
+                                  final exported = await vm.downloadCv();
+                                  if (!context.mounted || exported == null) return;
+                                  await Clipboard.setData(ClipboardData(text: exported));
+                                  if (!context.mounted) return;
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(content: Text('CV saved & copied to clipboard!')),
+                                  );
+                                },
+                              ),
                             ),
-                          ),
-                        ),
+                          );
+                        },
                       ),
                     ),
                     const SizedBox(width: 12),

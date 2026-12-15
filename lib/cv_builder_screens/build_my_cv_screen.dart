@@ -1018,7 +1018,6 @@ class _BuildMyCvScreenState extends State<BuildMyCvScreen> {
           ],
         ),
       ),
-      // The Figma shows the bar with no tab highlighted on this screen.
       bottomNavigationBar: const CustomBottomNavBar(currentIndex: -1),
     );
   }
