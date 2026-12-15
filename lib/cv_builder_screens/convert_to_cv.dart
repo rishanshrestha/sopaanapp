@@ -5,6 +5,7 @@ import '../authentication/login.dart';
 import '../career_profile/career_profile_screen.dart';
 import '../components/custom_bottom_nav_bar.dart';
 import '../settings/settings.dart';
+import 'build_my_cv_screen.dart';
 
 /// Standalone screen: pulls everything the user has added to their profile
 /// (skills, projects, education, experience, certifications) from Firestore
@@ -728,6 +729,41 @@ class _CVFromProfileScreenState extends State<CVFromProfileScreen> {
                       ),
                     ),
                   ),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: BuildMyCvCard(
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => BuildMyCvScreen(
+                              fullName: cv['fullName'] == 'Your Name'
+                                  ? ''
+                                  : (cv['fullName'] ?? '').toString(),
+                              email: (cv['email'] ?? '').toString(),
+                              phone: (cv['phone'] ?? '').toString(),
+                              location: (cv['location'] ?? '').toString(),
+                              linkedin: (cv['linkedin'] ?? '').toString(),
+                              github: (cv['github'] ?? '').toString(),
+                              skills: List<String>.from(cv['skillList'] ?? []),
+                              educationItems:
+                              List<String>.from(cv['educationItems'] ?? []),
+                              projectItems:
+                              List<String>.from(cv['projectItems'] ?? []),
+                              experienceItems:
+                              List<String>.from(cv['experienceItems'] ?? []),
+                              certificationItems: List<String>.from(
+                                  cv['certificationItems'] ?? []),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    const Expanded(child: SizedBox()),
+                  ],
                 ),
               ],
             ),
