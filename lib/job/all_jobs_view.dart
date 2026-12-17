@@ -6,17 +6,20 @@ import '../view/repo/job_repository.dart';
 class AllJobsView extends StatelessWidget {
   final JobFilterModel filter;
   final JobRepository repo;
+  final bool includeAll;
 
   const AllJobsView({
     super.key,
     required this.filter,
     required this.repo,
+    this.includeAll = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<List<JobModel>>(
-      stream: repo.streamJobs(),
+      stream: includeAll ? repo.streamAllOpportunities() : repo.streamJobs(),
+      initialData: repo.cachedJobs,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting &&
             !snapshot.hasData) {
@@ -29,6 +32,11 @@ class AllJobsView extends StatelessWidget {
         final filteredJobs = repo.filterJobs(rawJobs, filter);
 
         if (filteredJobs.isEmpty) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(
+              child: CircularProgressIndicator(color: Color(0xFF14B8A6)),
+            );
+          }
           return _buildEmptyState(context);
         }
 
@@ -71,24 +79,10 @@ class AllJobsView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // ── ROW 1: TITLE & BOOKMARK ─────────────────────────
+              // ── ROW 1: TITLE, COMPANY & MATCH BADGE ─────────────
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFE6F9F7),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Icons.business_center_rounded,
-                      color: teal,
-                      size: 22,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -96,92 +90,84 @@ class AllJobsView extends StatelessWidget {
                         Text(
                           job.title,
                           style: const TextStyle(
-                            fontSize: 15.5,
+                            fontSize: 16,
                             fontWeight: FontWeight.w700,
                             color: ink,
                           ),
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: 3),
                         Text(
-                          '${job.company} • ${job.location}',
-                          style: const TextStyle(fontSize: 12.5, color: muted),
+                          job.company,
+                          style: const TextStyle(fontSize: 13.5, color: muted),
                         ),
                       ],
                     ),
                   ),
-                  IconButton(
-                    icon: Icon(
-                      job.isSaved
-                          ? Icons.bookmark_rounded
-                          : Icons.bookmark_border_rounded,
-                      color: job.isSaved ? teal : muted,
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFF14B8A6), Color(0xFF6366F1)],
+                      ),
+                      borderRadius: BorderRadius.circular(20),
                     ),
-                    onPressed: () {
-                      repo.toggleSaveJob(job.id, job.isSaved);
-                    },
+                    child: Text(
+                      '${job.matchScore}% Match',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+
+              // ── ROW 2: LOCATION & POSTED DATE ───────────────────
+              Row(
+                children: [
+                  const Icon(Icons.location_on_outlined, size: 15, color: muted),
+                  const SizedBox(width: 4),
+                  Text(
+                    job.location,
+                    style: const TextStyle(fontSize: 12.5, color: muted),
+                  ),
+                  const SizedBox(width: 14),
+                  const Icon(Icons.access_time_rounded, size: 15, color: muted),
+                  const SizedBox(width: 4),
+                  Text(
+                    job.postedDate,
+                    style: const TextStyle(fontSize: 12.5, color: muted),
                   ),
                 ],
               ),
               const SizedBox(height: 12),
 
-              // ── ROW 2: CHIPS (Type, Level, Salary) ──────────────
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  _chip(job.type, const Color(0xFFEFF6FF), const Color(0xFF2563EB)),
-                  _chip(job.experienceLevel, const Color(0xFFF1F5F9), muted),
-                  if (job.salaryText.isNotEmpty)
-                    _chip(job.salaryText, const Color(0xFFECFDF5), const Color(0xFF059669)),
-                ],
-              ),
-              const SizedBox(height: 12),
-
-              // ── ROW 3: SKILLS ────────────────────────────────────
-              if (job.requirements.isNotEmpty) ...[
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: job.requirements.take(4).map((skill) {
-                    return Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF8FAFC),
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
-                      ),
-                      child: Text(
-                        skill,
-                        style: const TextStyle(fontSize: 11.5, color: Color(0xFF475569)),
-                      ),
-                    );
-                  }).toList(),
-                ),
-                const SizedBox(height: 12),
-              ],
-
-              // ── ROW 4: MATCH SCORE & POSTED DATE ───────────────
+              // ── ROW 3: TYPE CHIPS & SALARY ──────────────────────
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
                     children: [
-                      const Icon(Icons.auto_awesome, size: 14, color: teal),
-                      const SizedBox(width: 4),
-                      Text(
-                        '${job.matchScore}% Match',
-                        style: const TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                          color: teal,
-                        ),
-                      ),
+                      _chip(job.type, const Color(0xFFEEF2FF), const Color(0xFF4F46E5)),
+                      if (job.location.toLowerCase().contains('remote') &&
+                          !job.type.toLowerCase().contains('remote'))
+                        _chip('Remote', const Color(0xFFF1F5F9), muted),
                     ],
                   ),
-                  Text(
-                    job.postedDate,
-                    style: const TextStyle(fontSize: 11.5, color: muted),
-                  ),
+                  if (job.salaryText.isNotEmpty)
+                    Text(
+                      job.salaryText,
+                      style: const TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        color: ink,
+                      ),
+                    ),
                 ],
               ),
             ],

@@ -130,7 +130,7 @@ class FirebaseManager:
             json.dump(data, f, indent=2)
 
     def get_opportunities(self, kind: str) -> List[Dict[str, Any]]:
-        collection = "internships" if kind == "internship" else "freelance_projects"
+        collection = "jobs" if kind in ("job", "jobs") else ("internships" if kind == "internship" else "freelance_projects")
         if self.db is not None:
             try:
                 docs = self.db.collection(collection).stream()
@@ -146,7 +146,7 @@ class FirebaseManager:
         return list(local.get(collection, []))
 
     def add_opportunity(self, kind: str, item: Dict[str, Any]) -> str:
-        collection = "internships" if kind == "internship" else "freelance_projects"
+        collection = "jobs" if kind in ("job", "jobs") else ("internships" if kind == "internship" else "freelance_projects")
         item_id = item.get("id") or os.urandom(6).hex()
         item["id"] = item_id
         if self.db is not None:
@@ -163,7 +163,7 @@ class FirebaseManager:
         return item_id
 
     def delete_opportunity(self, kind: str, item_id: str):
-        collection = "internships" if kind == "internship" else "freelance_projects"
+        collection = "jobs" if kind in ("job", "jobs") else ("internships" if kind == "internship" else "freelance_projects")
         if self.db is not None:
             try:
                 self.db.collection(collection).document(item_id).delete()

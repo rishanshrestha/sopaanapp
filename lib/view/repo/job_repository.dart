@@ -7,30 +7,86 @@ import '../model/job_model.dart';
 class JobRepository {
   final FirebaseFirestore _firestore;
   final FirebaseAuth _auth;
+  List<JobModel>? _cachedJobs;
+
+  List<JobModel>? get cachedJobs => _cachedJobs;
 
   JobRepository({FirebaseFirestore? firestore, FirebaseAuth? auth})
       : _firestore = firestore ?? FirebaseFirestore.instance,
         _auth = auth ?? FirebaseAuth.instance;
 
-  /// Stream of active jobs from Firestore with optional seed fallback
+  /// Stream of active jobs from Firestore
   Stream<List<JobModel>> streamJobs() {
     return _firestore
         .collection('jobs')
         .snapshots()
+        .where((snap) => !(snap.docs.isEmpty && snap.metadata.isFromCache))
         .asyncMap((snap) async {
-          if (snap.docs.isEmpty) {
-            await seedSampleJobsIfEmpty();
-          }
           final userSavedIds = await _fetchUserSavedJobIds();
-          return snap.docs.map((doc) {
+          final jobs = snap.docs.map((doc) {
             final isSaved = userSavedIds.contains(doc.id);
             return JobModel.fromMap(doc.data(), id: doc.id, isSaved: isSaved);
           }).toList();
+          _cachedJobs = jobs;
+          return jobs;
         })
         .handleError((e) {
           debugPrint('JobRepository.streamJobs error: $e');
-          return <JobModel>[];
+          return _cachedJobs ?? <JobModel>[];
         });
+  }
+
+  /// Stream of all opportunities (jobs + internships + freelance)
+  Stream<List<JobModel>> streamAllOpportunities() {
+    return _firestore.collection('jobs').snapshots().asyncMap((jobsSnap) async {
+      final userSavedIds = await _fetchUserSavedJobIds();
+      final list = <JobModel>[];
+
+      for (final doc in jobsSnap.docs) {
+        list.add(JobModel.fromMap(
+          doc.data(),
+          id: doc.id,
+          isSaved: userSavedIds.contains(doc.id),
+        ));
+      }
+
+      try {
+        final internSnap = await _firestore.collection('internships').get();
+        for (final doc in internSnap.docs) {
+          final data = Map<String, dynamic>.from(doc.data());
+          data['type'] ??= 'Internship';
+          list.add(JobModel.fromMap(
+            data,
+            id: doc.id,
+            isSaved: userSavedIds.contains(doc.id),
+          ));
+        }
+      } catch (e) {
+        debugPrint('JobRepository.streamAllOpportunities internships error: $e');
+      }
+
+      try {
+        final freelanceSnap =
+            await _firestore.collection('freelance_projects').get();
+        for (final doc in freelanceSnap.docs) {
+          final data = Map<String, dynamic>.from(doc.data());
+          data['type'] ??= 'Freelance';
+          list.add(JobModel.fromMap(
+            data,
+            id: doc.id,
+            isSaved: userSavedIds.contains(doc.id),
+          ));
+        }
+      } catch (e) {
+        debugPrint('JobRepository.streamAllOpportunities freelance error: $e');
+      }
+
+      _cachedJobs = list;
+      return list;
+    }).handleError((e) {
+      debugPrint('JobRepository.streamAllOpportunities error: $e');
+      return _cachedJobs ?? <JobModel>[];
+    });
   }
 
   /// Stream of active internships
@@ -158,114 +214,13 @@ class JobRepository {
     return {};
   }
 
-  /// Seed initial sample tech jobs into Firestore if empty
-  Future<void> seedSampleJobsIfEmpty() async {
-    try {
-      final snap = await _firestore.collection('jobs').limit(1).get();
-      if (snap.docs.isNotEmpty) return;
-
-      final sampleJobs = [
-        {
-          'title': 'Senior Flutter & Mobile Developer',
-          'company': 'Sopaan Tech Labs',
-          'location': 'Kathmandu',
-          'type': 'Full-time',
-          'experienceLevel': 'Senior level',
-          'minSalary': 120000,
-          'maxSalary': 180000,
-          'salaryText': '\$120,000 - \$180,000 / yr',
-          'matchScore': 95,
-          'requirements': ['Flutter', 'Dart', 'Firebase', 'GetX', 'REST API', 'Git'],
-          'description':
-              'Build cross-platform mobile apps for millions of users with Flutter, Firebase, and clean state management architecture.',
-          'postedDate': '2 hours ago',
-        },
-        {
-          'title': 'Frontend React Developer',
-          'company': 'CloudScale Systems',
-          'location': 'Lalitpur',
-          'type': 'Full-time',
-          'experienceLevel': 'Mid level',
-          'minSalary': 85000,
-          'maxSalary': 130000,
-          'salaryText': '\$85,000 - \$130,000 / yr',
-          'matchScore': 88,
-          'requirements': ['React', 'TypeScript', 'Next.js', 'CSS', 'Redux', 'Git'],
-          'description':
-              'Architect modern, responsive web portals using Next.js, React Server Components, and Tailwind CSS.',
-          'postedDate': '1 day ago',
-        },
-        {
-          'title': 'AI & Machine Learning Engineer',
-          'company': 'NeuroCode AI',
-          'location': 'Remote',
-          'type': 'Full-time',
-          'experienceLevel': 'Senior level',
-          'minSalary': 135000,
-          'maxSalary': 200000,
-          'salaryText': '\$135,000 - \$200,000 / yr',
-          'matchScore': 92,
-          'requirements': ['Python', 'TensorFlow', 'PyTorch', 'SQL', 'NLP', 'Docker'],
-          'description':
-              'Train and deploy generative AI, NLP models, and computer vision algorithms for enterprise cloud services.',
-          'postedDate': '3 days ago',
-        },
-        {
-          'title': 'UI/UX Product Designer',
-          'company': 'DesignCraft Studio',
-          'location': 'Pokhara',
-          'type': 'Contract',
-          'experienceLevel': 'Mid level',
-          'minSalary': 65000,
-          'maxSalary': 95000,
-          'salaryText': '\$65,000 - \$95,000 / yr',
-          'matchScore': 84,
-          'requirements': ['Figma', 'UI Design', 'UX Research', 'Prototyping', 'CSS'],
-          'description':
-              'Design intuitive mobile and desktop UI components, user flows, and interactive design systems.',
-          'postedDate': '4 days ago',
-        },
-        {
-          'title': 'Backend Python Microservices Engineer',
-          'company': 'DataStream Technologies',
-          'location': 'Remote',
-          'type': 'Full-time',
-          'experienceLevel': 'Senior level',
-          'minSalary': 110000,
-          'maxSalary': 160000,
-          'salaryText': '\$110,000 - \$160,000 / yr',
-          'matchScore': 89,
-          'requirements': ['Python', 'FastAPI', 'PostgreSQL', 'Docker', 'Redis', 'AWS'],
-          'description':
-              'Engineer high-throughput async microservices using FastAPI, Redis caching, and PostgreSQL databases.',
-          'postedDate': '5 days ago',
-        },
-        {
-          'title': 'Junior Mobile App Intern',
-          'company': 'Sopaan Innovations',
-          'location': 'Kathmandu',
-          'type': 'Internship',
-          'experienceLevel': 'Entry level',
-          'minSalary': 25000,
-          'maxSalary': 40000,
-          'salaryText': '\$25,000 - \$40,000 / yr',
-          'matchScore': 96,
-          'requirements': ['Flutter', 'Dart', 'Git', 'Firebase'],
-          'description':
-              'Learn and contribute to real-world mobile app features under senior engineering mentorship.',
-          'postedDate': '1 day ago',
-        },
-      ];
-
-      for (final job in sampleJobs) {
-        await _firestore.collection('jobs').add({
-          ...job,
-          'createdAt': FieldValue.serverTimestamp(),
-        });
-      }
-      debugPrint('JobRepository: Successfully seeded sample jobs to Firestore.');
-    } catch (e) {
-      debugPrint('Error seeding sample jobs: $e');
-    }
+  /// Add a new job to Firestore (admin panel)
+  Future<void> addJob(JobModel job) async {
+    final docRef = job.id.isNotEmpty
+        ? _firestore.collection('jobs').doc(job.id)
+        : _firestore.collection('jobs').doc();
+    final data = job.copyWith(id: docRef.id).toMap()
+      ..['createdAt'] = FieldValue.serverTimestamp();
+    await docRef.set(data);
   }
 }

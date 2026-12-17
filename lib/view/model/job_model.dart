@@ -41,10 +41,16 @@ class JobModel {
       return const [];
     }
 
-    final minSal = (map['minSalary'] as num?)?.toDouble() ??
-        (map['salary'] as num?)?.toDouble() ??
+    double? toDouble(dynamic v) {
+      if (v is num) return v.toDouble();
+      if (v is String) return double.tryParse(v.replaceAll(RegExp(r'[^0-9.]'), ''));
+      return null;
+    }
+
+    final minSal = toDouble(map['minSalary']) ??
+        toDouble(map['salary']) ??
         0.0;
-    final maxSal = (map['maxSalary'] as num?)?.toDouble() ?? minSal;
+    final maxSal = toDouble(map['maxSalary']) ?? minSal;
     final salText = map['salaryText']?.toString() ??
         map['salary']?.toString() ??
         (minSal > 0

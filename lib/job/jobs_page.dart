@@ -18,6 +18,7 @@ class JobsPage extends StatefulWidget {
 }
 
 class _JobsPageState extends State<JobsPage> {
+  static const List<String> _tabs = ['All', 'Jobs', 'Internships', 'Freelance'];
   final ValueNotifier<String> _search = ValueNotifier<String>('');
   final JobRepository _jobRepo = JobRepository();
   JobFilterModel _filter = const JobFilterModel();
@@ -84,8 +85,8 @@ class _JobsPageState extends State<JobsPage> {
     final activeCount = _filter.activeFilterCount;
 
     return DefaultTabController(
-      length: 3,
-      initialIndex: widget.initialTab.clamp(0, 2),
+      length: _tabs.length,
+      initialIndex: widget.initialTab.clamp(0, _tabs.length - 1),
       child: Scaffold(
         backgroundColor: const Color(0xFFF7F9FC),
         body: SafeArea(
@@ -251,16 +252,12 @@ class _JobsPageState extends State<JobsPage> {
                   ),
                 ),
 
-              // ── TABS (All Jobs, Internships, Freelance) ──────────────
-              const TabBar(
-                labelColor: Color(0xFF14B8A6),
-                unselectedLabelColor: Color(0xFF667085),
-                indicatorColor: Color(0xFF14B8A6),
-                tabs: [
-                  Tab(text: 'All Jobs'),
-                  Tab(text: 'Internships'),
-                  Tab(text: 'Freelance'),
-                ],
+              // ── TABS (All, Jobs, Internships, Freelance) ─────────────
+              TabBar(
+                labelColor: const Color(0xFF14B8A6),
+                unselectedLabelColor: const Color(0xFF667085),
+                indicatorColor: const Color(0xFF14B8A6),
+                tabs: _tabs.map((t) => Tab(text: t)).toList(),
               ),
 
               // ── AI MATCH GUIDANCE BANNER ───────────────────────────
@@ -290,6 +287,7 @@ class _JobsPageState extends State<JobsPage> {
               Expanded(
                 child: TabBarView(
                   children: [
+                    AllJobsView(filter: _filter, repo: _jobRepo, includeAll: true),
                     AllJobsView(filter: _filter, repo: _jobRepo),
                     InternshipsPage(search: _search),
                     FreelancePage(search: _search),

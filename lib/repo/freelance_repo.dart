@@ -12,7 +12,6 @@ class FreelanceRepo {
   Stream<List<FreelanceProject>> projectsStream() {
     return FirebaseFirestore.instance
         .collection('freelance_projects')
-        .where('status', whereIn: _visibleStatuses)
         .snapshots()
         .map((snap) => snap.docs
         .map((d) => FreelanceProject.fromMap(d.id, d.data()))

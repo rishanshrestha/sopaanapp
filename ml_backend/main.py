@@ -440,140 +440,433 @@ async def admin_dashboard(request: Request):
         """
 
     html = f"""
-    <!DOCTYPE html>
-    <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Sopaan Admin Panel — Firebase Users & Career Sections</title>
-        <script src="https://cdn.tailwindcss.com"></script>
-        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-        <style>body {{ font-family: 'Plus Jakarta Sans', sans-serif; }}</style>
-    </head>
-    <body class="bg-slate-100 min-h-screen text-slate-800">
-        <!-- Topbar -->
-        <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-50">
-            <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
-                <div class="flex items-center space-x-3">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-teal-400 to-indigo-500 flex items-center justify-center font-extrabold text-xl text-white shadow-md">S</div>
-                    <div>
-                        <h1 class="text-xl font-bold tracking-tight">Sopaan Admin Panel</h1>
-                        <p class="text-xs text-teal-400 font-medium">Logged in as: <strong class="text-white">{ADMIN_USERNAME}</strong></p>
-                    </div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sopaan Admin | User Management</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {{ font-family: 'Plus Jakarta Sans', sans-serif; }}
+        .sidebar {{ width: 260px; }}
+        .main-content {{ margin-left: 260px; }}
+        .nav-link {{ transition: all .2s ease; }}
+        .nav-link:hover {{ background: #1e4146; color: #5eead4; }}
+        .nav-link.active {{ background: linear-gradient(90deg,#0f766e,#115e59); color: white; }}
+        .stat-card {{ transition: transform .2s, box-shadow .2s; }}
+        .stat-card:hover {{ transform: translateY(-3px); box-shadow: 0 12px 30px rgba(15,23,42,.07); }}
+        .modal {{ animation: appear .2s ease-out; }}
+        @keyframes appear {{
+            from {{ opacity: 0; transform: translateY(12px); }}
+            to {{ opacity: 1; transform: translateY(0); }}
+        }}
+        @media(max-width:900px) {{
+            .sidebar {{ width: 75px; }}
+            .sidebar .nav-text, .sidebar .brand-text, .sidebar .nav-heading {{ display:none; }}
+            .sidebar .nav-link {{ justify-content:center; }}
+            .main-content {{ margin-left:75px; }}
+        }}
+        @media(max-width:600px) {{
+            .sidebar {{ display:none; }}
+            .main-content {{ margin-left:0; }}
+        }}
+    </style>
+</head>
+
+<body class="bg-[#f5f8fc] text-slate-800 min-h-screen">
+
+<div class="flex min-h-screen">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar fixed inset-y-0 left-0 bg-[#102e35] text-white flex flex-col z-40">
+
+        <div class="px-6 py-7 border-b border-white/10">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-teal-300 to-teal-600 flex items-center justify-center text-2xl font-extrabold shadow-lg">
+                    S
                 </div>
-                <div class="flex items-center space-x-3">
-                    <span class="px-3 py-1 text-xs font-semibold rounded-full border {conn_badge}">{conn_status}</span>
-                    <a href="/admin/jobs" class="px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-lg transition shadow">Jobs &amp; Internships</a>
-                    <a href="/docs" target="_blank" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-lg transition border border-slate-700">API Docs</a>
-                    <a href="/logout" class="px-3.5 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-lg transition shadow">Logout</a>
+                <div class="brand-text">
+                    <h1 class="text-xl font-extrabold tracking-tight">sopaan<span class="text-teal-400">.</span></h1>
+                    <p class="text-[10px] text-teal-300 tracking-widest font-bold uppercase">Admin Console</p>
                 </div>
+            </div>
+        </div>
+
+        <div class="px-4 py-6 flex-1">
+
+            <p class="nav-heading text-[10px] uppercase tracking-[2px] text-slate-500 font-bold px-3 mb-4">
+                Main Menu
+            </p>
+
+            <nav class="space-y-2">
+
+                <a href="/" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 text-sm font-semibold">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span class="nav-text">Dashboard</span>
+                </a>
+
+                <a href="/admin/users" class="nav-link active flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold">
+                    <i data-lucide="users" class="w-5 h-5"></i>
+                    <span class="nav-text">Users Management</span>
+                </a>
+
+                <a href="/admin/jobs" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 text-sm font-semibold">
+                    <i data-lucide="briefcase-business" class="w-5 h-5"></i>
+                    <span class="nav-text">Jobs &amp; Internships</span>
+                </a>
+
+                <a href="/admin/applications" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 text-sm font-semibold">
+                    <i data-lucide="file-check" class="w-5 h-5"></i>
+                    <span class="nav-text">Applications</span>
+                </a>
+
+            </nav>
+
+            <p class="nav-heading text-[10px] uppercase tracking-[2px] text-slate-500 font-bold px-3 mt-9 mb-4">
+                Management
+            </p>
+
+            <nav class="space-y-2">
+                <a href="/admin/settings" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 text-sm font-semibold">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                    <span class="nav-text">Settings</span>
+                </a>
+
+                <a href="/docs" target="_blank" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 text-sm font-semibold">
+                    <i data-lucide="code-2" class="w-5 h-5"></i>
+                    <span class="nav-text">API Documentation</span>
+                </a>
+            </nav>
+        </div>
+
+        <div class="p-4 border-t border-white/10">
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-white/5">
+                <div class="w-10 h-10 rounded-full bg-teal-500 flex items-center justify-center font-bold text-sm">
+                    SA
+                </div>
+                <div class="brand-text min-w-0">
+                    <p class="text-xs font-bold truncate">{ADMIN_USERNAME}</p>
+                    <p class="text-[10px] text-slate-400">Administrator</p>
+                </div>
+            </div>
+            <a href="/logout" class="flex items-center gap-3 px-4 py-3 mt-3 rounded-xl text-red-300 hover:bg-red-500/10 text-sm font-semibold">
+                <i data-lucide="log-out" class="w-5 h-5"></i>
+                <span class="nav-text">Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content flex-1 min-w-0">
+
+        <!-- TOPBAR -->
+        <header class="bg-white border-b border-slate-200 px-5 md:px-9 py-5 flex flex-wrap justify-between items-center gap-4 sticky top-0 z-30">
+
+            <div>
+                <p class="text-xs text-slate-400 font-semibold mb-1">ADMINISTRATION / USERS</p>
+                <h2 class="text-xl font-extrabold text-slate-900">User Management</h2>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <div class="hidden sm:flex items-center gap-2 px-3 py-2 bg-slate-50 rounded-xl border border-slate-200">
+                    <span class="w-2 h-2 rounded-full bg-teal-500"></span>
+                    <span class="text-xs font-semibold text-slate-600">Firebase: {conn_status}</span>
+                </div>
+
+                <a href="/admin/jobs" class="flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-sm transition">
+                    <i data-lucide="briefcase" class="w-4 h-4"></i>
+                    Manage Jobs
+                </a>
             </div>
         </header>
 
-        <main class="max-w-7xl mx-auto px-6 py-8">
-            <!-- Setup Guide Alert -->
-            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5 mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                <div class="space-y-1">
-                    <div class="flex items-center space-x-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-                        <h3 class="text-sm font-bold text-amber-900">How to load your live Firebase Users into this Admin Panel:</h3>
+        <div class="p-5 md:p-9 max-w-[1600px] mx-auto">
+
+            <!-- WELCOME -->
+            <section class="mb-8">
+                <div class="bg-gradient-to-r from-[#103b40] via-[#115e59] to-[#0f766e] rounded-2xl p-7 md:p-9 text-white relative overflow-hidden">
+
+                    <div class="relative z-10 max-w-2xl">
+                        <span class="text-xs uppercase tracking-widest font-bold text-teal-200">
+                            Sopaan Career Platform
+                        </span>
+
+                        <h1 class="text-2xl md:text-3xl font-extrabold mt-3">
+                            Manage Your Community
+                        </h1>
+
+                        <p class="text-sm text-teal-100 mt-3 leading-relaxed">
+                            Monitor registered users, review career profiles,
+                            track skills and discover AI-powered career insights
+                            from one central dashboard.
+                        </p>
+
+                        <div class="flex flex-wrap gap-3 mt-6">
+                            <button onclick="openModal()" class="bg-white text-teal-800 px-5 py-3 rounded-xl text-xs font-extrabold hover:bg-teal-50 transition">
+                                + Create User Profile
+                            </button>
+
+                            <a href="/docs" target="_blank" class="border border-white/30 text-white px-5 py-3 rounded-xl text-xs font-bold hover:bg-white/10 transition">
+                                View API Docs &rarr;
+                            </a>
+                        </div>
                     </div>
-                    <p class="text-xs text-amber-800">
-                        Firestore database is protected by Firebase Security Rules. To fetch all mobile users directly, download your service key from 
-                        <strong>Firebase Console &rarr; Project Settings &rarr; Service Accounts &rarr; Generate new private key</strong> and save it as:
-                    </p>
-                    <code class="text-xs bg-amber-100 text-amber-900 font-mono px-2 py-0.5 rounded">d:\sopaan_app\ml_backend\serviceAccountKey.json</code>
+
+                    <div class="absolute -right-10 -bottom-28 w-80 h-80 rounded-full border-[35px] border-white/5"></div>
+                    <div class="absolute right-20 -top-24 w-60 h-60 rounded-full bg-teal-400/10"></div>
                 </div>
-                <button onclick="document.getElementById('newUserModal').classList.remove('hidden')" class="px-4 py-2 bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold rounded-xl whitespace-nowrap shadow-sm">
-                    + Add or Import User
-                </button>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
-                    <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Users</p>
-                    <p class="text-3xl font-extrabold text-slate-900 mt-2">{len(users)}</p>
-                    <p class="text-xs text-teal-600 font-medium mt-1">Firebase Project: {PROJECT_ID}</p>
+            </section>
+
+            <!-- CONNECTION STATUS -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-7 bg-white border border-slate-200 rounded-xl px-5 py-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-teal-50 flex items-center justify-center">
+                        <i data-lucide="database" class="text-teal-600 w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-800">Firebase Database Connection</h3>
+                        <p class="text-xs text-slate-400 mt-1">Project: {PROJECT_ID}</p>
+                    </div>
                 </div>
-                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
-                    <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Projects</p>
-                    <p class="text-3xl font-extrabold text-indigo-600 mt-2">{total_projects}</p>
-                    <p class="text-xs text-indigo-500 font-medium mt-1">Ready for STAR CV conversion</p>
-                </div>
-                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
-                    <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Skills Tracked</p>
-                    <p class="text-3xl font-extrabold text-purple-600 mt-2">{total_skills}</p>
-                    <p class="text-xs text-purple-500 font-medium mt-1">Mapped to tech careers</p>
-                </div>
-                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
-                    <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Admin Security</p>
-                    <p class="text-3xl font-extrabold text-teal-600 mt-2">Protected</p>
-                    <p class="text-xs text-slate-400 font-medium mt-1">Session Cookie Active</p>
-                </div>
+
+                <span class="px-4 py-2 rounded-full text-xs font-bold border {conn_badge}">
+                    {conn_status}
+                </span>
             </div>
 
-            <!-- Users Table -->
-            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden mb-8">
-                <div class="p-6 border-b border-slate-100 flex justify-between items-center">
-                    <div>
-                        <h2 class="text-lg font-bold text-slate-900">User Profile Management</h2>
-                        <p class="text-xs text-slate-500">Live profiles with Education, Experience, Certifications, Skills & Projects</p>
+            <!-- STATISTICS -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-8">
+
+                <div class="stat-card bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex justify-between items-center">
+                        <div class="w-12 h-12 rounded-xl bg-teal-50 flex items-center justify-center">
+                            <i data-lucide="users" class="text-teal-600 w-6 h-6"></i>
+                        </div>
+                        <span class="text-[10px] text-teal-700 bg-teal-50 px-3 py-1 rounded-full font-bold">USERS</span>
                     </div>
-                    <button onclick="document.getElementById('newUserModal').classList.remove('hidden')" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-xl transition shadow">
-                        + Create New User Profile
+                    <p class="text-xs font-semibold text-slate-400 mt-5">Total Registered Users</p>
+                    <h2 class="text-3xl font-extrabold mt-2 text-slate-900">{len(users)}</h2>
+                    <p class="text-xs text-slate-400 mt-2">Firebase user profiles</p>
+                </div>
+
+                <div class="stat-card bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex justify-between items-center">
+                        <div class="w-12 h-12 rounded-xl bg-indigo-50 flex items-center justify-center">
+                            <i data-lucide="folder-kanban" class="text-indigo-600 w-6 h-6"></i>
+                        </div>
+                        <span class="text-[10px] text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full font-bold">PROJECTS</span>
+                    </div>
+                    <p class="text-xs font-semibold text-slate-400 mt-5">Total Projects</p>
+                    <h2 class="text-3xl font-extrabold mt-2 text-slate-900">{total_projects}</h2>
+                    <p class="text-xs text-slate-400 mt-2">Portfolio project records</p>
+                </div>
+
+                <div class="stat-card bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex justify-between items-center">
+                        <div class="w-12 h-12 rounded-xl bg-purple-50 flex items-center justify-center">
+                            <i data-lucide="brain-circuit" class="text-purple-600 w-6 h-6"></i>
+                        </div>
+                        <span class="text-[10px] text-purple-700 bg-purple-50 px-3 py-1 rounded-full font-bold">SKILLS</span>
+                    </div>
+                    <p class="text-xs font-semibold text-slate-400 mt-5">Skills Tracked</p>
+                    <h2 class="text-3xl font-extrabold mt-2 text-slate-900">{total_skills}</h2>
+                    <p class="text-xs text-slate-400 mt-2">Career skills records</p>
+                </div>
+
+                <div class="stat-card bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex justify-between items-center">
+                        <div class="w-12 h-12 rounded-xl bg-amber-50 flex items-center justify-center">
+                            <i data-lucide="shield-check" class="text-amber-600 w-6 h-6"></i>
+                        </div>
+                        <span class="text-[10px] text-amber-700 bg-amber-50 px-3 py-1 rounded-full font-bold">SECURITY</span>
+                    </div>
+                    <p class="text-xs font-semibold text-slate-400 mt-5">Admin Security</p>
+                    <h2 class="text-2xl font-extrabold mt-3 text-teal-700">Protected</h2>
+                    <p class="text-xs text-slate-400 mt-2">Session-based access</p>
+                </div>
+
+            </section>
+
+            <!-- USERS TABLE -->
+            <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+
+                <div class="p-6 md:p-7 border-b border-slate-100 flex flex-wrap justify-between items-center gap-4">
+
+                    <div>
+                        <h2 class="text-lg font-extrabold text-slate-900">User Profile Management</h2>
+                        <p class="text-xs text-slate-400 mt-2">
+                            View and manage education, experience, certifications,
+                            skills and projects.
+                        </p>
+                    </div>
+
+                    <button onclick="openModal()" class="flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white px-5 py-3 rounded-xl text-xs font-bold shadow-sm transition">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        Create New User
                     </button>
                 </div>
+
+                <!-- SEARCH -->
+                <div class="px-6 md:px-7 py-5 flex flex-wrap gap-3 justify-between items-center">
+
+                    <div class="relative w-full sm:max-w-sm">
+                        <i data-lucide="search" class="absolute left-3 top-3 text-slate-400 w-4 h-4"></i>
+                        <input id="userSearch" type="text"
+                            placeholder="Search by name, email or role..."
+                            class="w-full border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-xs outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-100">
+                    </div>
+
+                    <div class="text-xs text-slate-400 font-medium">
+                        Showing <strong class="text-slate-700">{len(users)}</strong> registered users
+                    </div>
+                </div>
+
+                <!-- TABLE -->
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left text-sm">
-                        <thead class="bg-slate-50 text-[11px] font-bold uppercase text-slate-400 border-b">
+                    <table class="w-full text-left text-collapse" id="usersTable">
+
+                        <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-400 font-bold">
                             <tr>
-                                <th class="p-4">User Details</th>
-                                <th class="p-4">Target Role</th>
-                                <th class="p-4">Profile Breakdown</th>
-                                <th class="p-4">Top AI Career Match</th>
-                                <th class="p-4 text-right">Actions</th>
+                                <th class="px-6 py-4">User Details</th>
+                                <th class="px-6 py-4">Target Role</th>
+                                <th class="px-6 py-4">Profile Breakdown</th>
+                                <th class="px-6 py-4">AI Career Match</th>
+                                <th class="px-6 py-4 text-right">Actions</th>
                             </tr>
                         </thead>
-                        <tbody>
+
+                        <tbody class="divide-y divide-slate-100 text-xs">
                             {user_rows}
                         </tbody>
+
                     </table>
                 </div>
+
+                <div id="noResults" class="hidden text-center py-12">
+                    <i data-lucide="search-x" class="w-10 h-10 text-slate-300 mx-auto mb-3"></i>
+                    <p class="text-sm font-bold text-slate-600">No matching users found</p>
+                    <p class="text-xs text-slate-400 mt-1">Try another name, email or career role.</p>
+                </div>
+
+            </section>
+
+            <!-- FOOTER -->
+            <footer class="mt-8 flex flex-wrap justify-between gap-3 text-[11px] text-slate-400">
+                <p>&copy; 2026 Sopaan Career Platform. All rights reserved.</p>
+                <p>Admin Dashboard &middot; Firebase Integration</p>
+            </footer>
+
+        </div>
+    </main>
+</div>
+
+<!-- CREATE USER MODAL -->
+<div id="newUserModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+
+    <div class="modal bg-white rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto">
+
+        <div class="bg-gradient-to-r from-[#103b40] to-teal-700 p-6 text-white flex justify-between items-center">
+            <div>
+                <h3 class="text-lg font-extrabold">Create New User</h3>
+                <p class="text-xs text-teal-100 mt-1">Add a career profile to Sopaan.</p>
             </div>
 
-            <!-- Create New User Modal -->
-            <div id="newUserModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-                <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
-                    <div class="flex justify-between items-center mb-4">
-                        <h3 class="text-base font-bold text-slate-900">Create / Seed New User Profile</h3>
-                        <button onclick="document.getElementById('newUserModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">&times;</button>
-                    </div>
-                    <form action="/admin/create-user" method="POST" class="space-y-4 text-xs font-medium">
-                        <div>
-                            <label class="block text-slate-600 mb-1">Full Name</label>
-                            <input type="text" name="name" required placeholder="e.g. Risan Shrestha" class="w-full px-3 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-teal-500">
-                        </div>
-                        <div>
-                            <label class="block text-slate-600 mb-1">Email</label>
-                            <input type="email" name="email" required placeholder="user@gmail.com" class="w-full px-3 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-teal-500">
-                        </div>
-                        <div>
-                            <label class="block text-slate-600 mb-1">Target Career Role</label>
-                            <input type="text" name="target_role" placeholder="e.g. Backend Developer" class="w-full px-3 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-teal-500">
-                        </div>
-                        <div>
-                            <label class="block text-slate-600 mb-1">Location</label>
-                            <input type="text" name="location" placeholder="Kathmandu, Nepal" class="w-full px-3 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-teal-500">
-                        </div>
-                        <div class="flex justify-end space-x-3 pt-3">
-                            <button type="button" onclick="document.getElementById('newUserModal').classList.add('hidden')" class="px-4 py-2 border rounded-lg text-slate-600">Cancel</button>
-                            <button type="submit" class="px-4 py-2 bg-teal-600 text-white font-bold rounded-lg shadow">Save User</button>
-                        </div>
-                    </form>
-                </div>
+            <button onclick="closeModal()" class="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 text-xl">
+                &times;
+            </button>
+        </div>
+
+        <form action="/admin/create-user" method="POST" class="p-6 space-y-5">
+
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-2">Full Name *</label>
+                <input type="text" name="name" required
+                    placeholder="Enter full name"
+                    class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-100">
             </div>
-        </main>
-    </body>
-    </html>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-2">Email Address *</label>
+                <input type="email" name="email" required
+                    placeholder="user@gmail.com"
+                    class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-100">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-2">Target Career Role</label>
+                <input type="text" name="target_role"
+                    placeholder="e.g. Backend Developer"
+                    class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm outline-none focus:border-teal-500">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-2">Location</label>
+                <input type="text" name="location"
+                    placeholder="Kathmandu, Nepal"
+                    class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm outline-none focus:border-teal-500">
+            </div>
+
+            <div class="flex justify-end gap-3 pt-4 border-t border-slate-100">
+                <button type="button" onclick="closeModal()"
+                    class="px-5 py-3 border border-slate-200 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-50">
+                    Cancel
+                </button>
+
+                <button type="submit"
+                    class="px-6 py-3 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold shadow-sm">
+                    Save User Profile
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<script>
+    lucide.createIcons();
+
+    function openModal() {{
+        document.getElementById('newUserModal').classList.remove('hidden');
+    }}
+
+    function closeModal() {{
+        document.getElementById('newUserModal').classList.add('hidden');
+    }}
+
+    // Close modal by clicking outside
+    document.getElementById('newUserModal').addEventListener('click', function(e) {{
+        if (e.target === this) closeModal();
+    }});
+
+    // Search registered users
+    document.getElementById('userSearch').addEventListener('input', function() {{
+        const query = this.value.toLowerCase().trim();
+        const rows = document.querySelectorAll('#usersTable tbody tr');
+        let visible = 0;
+
+        rows.forEach(row => {{
+            const matches = row.textContent.toLowerCase().includes(query);
+            row.style.display = matches ? '' : 'none';
+            if (matches) visible++;
+        }});
+
+        document.getElementById('noResults').classList.toggle('hidden', visible !== 0);
+        document.getElementById('usersTable').classList.toggle('hidden', visible === 0);
+    }});
+
+    // Escape key closes modal
+    document.addEventListener('keydown', function(e) {{
+        if (e.key === 'Escape') closeModal();
+    }});
+</script>
+
+</body>
+</html>
     """
     return HTMLResponse(content=html)
 
@@ -631,216 +924,28 @@ async def user_detail_editor(request: Request, user_id: str):
         </div>
         """
 
+    conn_status = "Connected"
+    conn_badge = "bg-teal-50 text-teal-700 border-teal-200"
+    users = [user]
+    total_projects = len(projects)
+    total_skills = len(skills)
+    user_rows = f"""
+    <tr class='hover:bg-slate-50 transition'>
+        <td class='px-6 py-4'>
+            <p class='font-bold text-slate-900'>{user.get('name', 'Unknown')}</p>
+            <p class='text-[11px] text-slate-400'>{user.get('email', '')}</p>
+        </td>
+        <td class='px-6 py-4 font-semibold text-slate-700'>{user.get('target_role', 'N/A')}</td>
+        <td class='px-6 py-4 text-slate-600'>{total_skills} skills · {total_projects} projects</td>
+        <td class='px-6 py-4'><span class='px-2.5 py-1 rounded-full text-[11px] font-bold bg-teal-50 text-teal-700'>Active</span></td>
+        <td class='px-6 py-4 text-right'><a href='/admin/user/{user_id}' class='text-teal-600 font-bold hover:underline'>View</a></td>
+    </tr>
+    """
+
     html = f"""
-    <!DOCTYPE html>
-    <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>{name} — Profile Sections & CV Evidence</title>
-        <script src="https://cdn.tailwindcss.com"></script>
-        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-        <style>body {{ font-family: 'Plus Jakarta Sans', sans-serif; }}</style>
-    </head>
-    <body class="bg-slate-100 min-h-screen text-slate-800">
-        <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-50">
-            <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
-                <a href="/" class="flex items-center space-x-2 text-teal-400 hover:text-teal-300 font-bold text-sm">
-                    <span>&larr;</span> <span>Back to Dashboard</span>
-                </a>
-                <div class="flex items-center space-x-3">
-                    <span class="text-xs text-slate-400">Managing UID: {user_id}</span>
-                    <a href="/logout" class="px-3 py-1 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-lg transition">Logout</a>
-                </div>
-            </div>
-        </header>
+    
 
-        <main class="max-w-7xl mx-auto px-6 py-8">
-            <!-- Header Card -->
-            <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                <div>
-                    <h1 class="text-2xl font-extrabold text-slate-900">{name}</h1>
-                    <p class="text-xs text-slate-500 font-medium">{email} &bull; {location or 'Location Not Set'}</p>
-                    <p class="text-xs font-semibold text-teal-700 mt-1">Target Role: {target_role or 'Career Explorer'}</p>
-                </div>
-                <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl text-right">
-                    <p class="text-[11px] font-bold text-slate-400 uppercase">AI Recommended Match</p>
-                    <p class="text-lg font-extrabold text-teal-700">{analysis.get('top_career_match')}</p>
-                    <p class="text-xs font-bold text-indigo-600">Readiness Score: {analysis.get('readiness_score')}%</p>
-                </div>
-            </div>
 
-            <!-- Grid Layout -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <!-- Left 2 Cols: Profile Sections -->
-                <div class="lg:col-span-2 space-y-6">
-                    <!-- Personal Info Form -->
-                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                        <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4">Edit Personal Information</h3>
-                        <form action="/admin/user/{user_id}/update-info" method="POST" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-medium">
-                            <div>
-                                <label class="block text-slate-600 mb-1">Full Name</label>
-                                <input type="text" name="displayName" value="{name}" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-teal-500 outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-slate-600 mb-1">Email</label>
-                                <input type="email" name="email" value="{email}" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-teal-500 outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-slate-600 mb-1">Phone</label>
-                                <input type="text" name="phone" value="{phone}" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-teal-500 outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-slate-600 mb-1">Target Role</label>
-                                <input type="text" name="targetRole" value="{target_role}" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-teal-500 outline-none">
-                            </div>
-                            <div class="md:col-span-2">
-                                <label class="block text-slate-600 mb-1">Location</label>
-                                <input type="text" name="location" value="{location}" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-teal-500 outline-none">
-                            </div>
-                            <div class="md:col-span-2 flex justify-end">
-                                <button type="submit" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg shadow">Save Personal Info</button>
-                            </div>
-                        </form>
-                    </div>
-
-                    <!-- 1. Education Section -->
-                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                        <div class="flex justify-between items-center mb-3">
-                            <h4 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Education Details ({len(education)})</h4>
-                        </div>
-                        {render_chips(education, 'educationItems')}
-                        <form action="/admin/user/{user_id}/add-item" method="POST" class="mt-3 flex gap-2">
-                            <input type="hidden" name="field" value="educationItems">
-                            <input type="text" name="entry" required placeholder="Degree — Institution (Year) · GPA" class="flex-1 px-3 py-2 text-xs border rounded-lg outline-none focus:ring-2 focus:ring-teal-500">
-                            <button type="submit" class="px-4 py-2 bg-slate-900 hover:bg-teal-600 text-white text-xs font-bold rounded-lg">+ Add</button>
-                        </form>
-                    </div>
-
-                    <!-- 2. Experience Section -->
-                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                        <div class="flex justify-between items-center mb-3">
-                            <h4 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Experience ({len(experience)})</h4>
-                        </div>
-                        {render_chips(experience, 'experience')}
-                        <form action="/admin/user/{user_id}/add-item" method="POST" class="mt-3 flex gap-2">
-                            <input type="hidden" name="field" value="experience">
-                            <input type="text" name="entry" required placeholder="Role at Company (Duration)" class="flex-1 px-3 py-2 text-xs border rounded-lg outline-none focus:ring-2 focus:ring-teal-500">
-                            <button type="submit" class="px-4 py-2 bg-slate-900 hover:bg-teal-600 text-white text-xs font-bold rounded-lg">+ Add</button>
-                        </form>
-                    </div>
-
-                    <!-- 3. Certifications Section -->
-                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                        <div class="flex justify-between items-center mb-3">
-                            <h4 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Certifications ({len(certifications)})</h4>
-                        </div>
-                        {render_chips(certifications, 'certifications')}
-                        <form action="/admin/user/{user_id}/add-item" method="POST" class="mt-3 flex gap-2">
-                            <input type="hidden" name="field" value="certifications">
-                            <input type="text" name="entry" required placeholder="Certificate Title — Issuing Organization" class="flex-1 px-3 py-2 text-xs border rounded-lg outline-none focus:ring-2 focus:ring-teal-500">
-                            <button type="submit" class="px-4 py-2 bg-slate-900 hover:bg-teal-600 text-white text-xs font-bold rounded-lg">+ Add</button>
-                        </form>
-                    </div>
-
-                    <!-- 4. Skills Section -->
-                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                        <div class="flex justify-between items-center mb-3">
-                            <h4 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Skills ({len(skills)})</h4>
-                        </div>
-                        <div class="flex flex-wrap gap-2 mb-3">
-                            {' '.join([f"<span class='px-3 py-1 bg-purple-50 text-purple-700 border border-purple-200 rounded-full text-xs font-semibold'>{s}</span>" for s in skills]) if skills else "<p class='text-xs text-slate-400'>No skills yet.</p>"}
-                        </div>
-                        <form action="/admin/user/{user_id}/set-skills" method="POST" class="flex gap-2">
-                            <input type="text" name="skills_csv" value="{', '.join(skills)}" placeholder="Flutter, Python, SQL, REST APIs (Comma separated)" class="flex-1 px-3 py-2 text-xs border rounded-lg outline-none focus:ring-2 focus:ring-teal-500">
-                            <button type="submit" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-lg">Save Skills</button>
-                        </form>
-                    </div>
-
-                    <!-- 5. Projects Section -->
-                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                        <div class="flex justify-between items-center mb-3">
-                            <h4 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Projects ({len(projects)})</h4>
-                        </div>
-                        {render_chips(projects, 'projects')}
-                        <form action="/admin/user/{user_id}/add-item" method="POST" class="mt-3 flex gap-2">
-                            <input type="hidden" name="field" value="projects">
-                            <input type="text" name="entry" required placeholder="Project Name — Key Contribution (github.com/demo)" class="flex-1 px-3 py-2 text-xs border rounded-lg outline-none focus:ring-2 focus:ring-teal-500">
-                            <button type="submit" class="px-4 py-2 bg-slate-900 hover:bg-teal-600 text-white text-xs font-bold rounded-lg">+ Add</button>
-                        </form>
-                    </div>
-                </div>
-
-                <!-- Right Col: Converted CV Evidence & Gap Analysis -->
-                <div class="space-y-6">
-                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                        <div class="flex items-center justify-between mb-3">
-                            <div class="flex items-center space-x-2">
-                                <span class="w-2.5 h-2.5 rounded-full bg-teal-500"></span>
-                                <h4 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Career Roadmap (Readiness)</h4>
-                            </div>
-                            <form action="/admin/user/{user_id}/toggle-roadmap-form" method="POST">
-                                <input type="hidden" name="show" value="{'false' if user.get('showCareerRoadmap', True) else 'true'}">
-                                <button type="submit" class="px-3 py-1.5 {'bg-teal-600 hover:bg-teal-700' if not user.get('showCareerRoadmap', True) else 'bg-slate-800 hover:bg-slate-900'} text-white text-xs font-bold rounded-lg">
-                                    {'Show Career Roadmap' if not user.get('showCareerRoadmap', True) else 'Hide Career Roadmap'}
-                                </button>
-                            </form>
-                        </div>
-                        <p class="text-xs text-slate-500 mb-3">Status: <span class="font-bold text-slate-800">{'Visible to User' if user.get('showCareerRoadmap', True) else 'Hidden from User'}</span></p>
-                        {''.join([f"""
-                        <div class='p-3 mb-2 rounded-lg bg-slate-50 border border-slate-200 text-xs'>
-                            <form action='/admin/user/{user_id}/update-roadmap-step' method='POST' class='space-y-2'>
-                                <input type='hidden' name='step_index' value='{idx}'>
-                                <div class='flex gap-2'>
-                                    <input type='text' name='title' value='{s.get("title", "")}' required class='flex-1 px-2 py-1.5 border rounded bg-white font-bold text-slate-800'>
-                                    <input type='text' name='timeframe' value='{s.get("timeframe", "")}' class='w-28 px-2 py-1.5 border rounded bg-white text-teal-700 font-semibold'>
-                                </div>
-                                <input type='text' name='description' value='{s.get("description", "")}' required class='w-full px-2 py-1.5 border rounded bg-white text-slate-600'>
-                                <div class='flex items-center justify-between pt-1'>
-                                    <label class='flex items-center gap-1.5 text-slate-700 font-semibold'>
-                                        <input type='checkbox' name='is_completed' {'checked' if s.get('isCompleted') else ''}>
-                                        Completed
-                                    </label>
-                                    <div class='flex gap-2'>
-                                        <button type='submit' class='px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded'>Update</button>
-                                    </div>
-                                </div>
-                            </form>
-                            <form action='/admin/user/{user_id}/delete-roadmap-step' method='POST' class='mt-1.5 text-right'>
-                                <input type='hidden' name='step_index' value='{idx}'>
-                                <button type='submit' class='px-3 py-1 bg-red-600 hover:bg-red-700 text-white font-bold rounded'>Delete</button>
-                            </form>
-                        </div>
-                        """ for idx, s in enumerate(user.get('careerRoadmap', {}).get('steps') if isinstance(user.get('careerRoadmap'), dict) and user.get('careerRoadmap', {}).get('steps') else analyzer.generate_career_roadmap(projects, skills, user.get('targetRole', ''))['steps'])])}
-                        <form action="/admin/user/{user_id}/add-roadmap-step" method="POST" class="mt-3 space-y-2">
-                            <input type="text" name="title" required placeholder="Step Title (e.g. Build REST API)" class="w-full px-3 py-2 text-xs border rounded-lg outline-none focus:ring-2 focus:ring-teal-500">
-                            <input type="text" name="description" required placeholder="Step Description" class="w-full px-3 py-2 text-xs border rounded-lg outline-none focus:ring-2 focus:ring-teal-500">
-                            <div class="flex gap-2">
-                                <input type="text" name="timeframe" value="Weeks 1–2" placeholder="Timeframe" class="flex-1 px-3 py-2 text-xs border rounded-lg outline-none focus:ring-2 focus:ring-teal-500">
-                                <button type="submit" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-lg">+ Add Step</button>
-                            </div>
-                        </form>
-                    </div>
-                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                        <div class="flex items-center space-x-2 mb-3">
-                            <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
-                            <h4 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Converted CV STAR Evidence</h4>
-                        </div>
-                        <p class="text-xs text-slate-500 mb-4">Automatically translated from projects into high-impact CV resume bullets:</p>
-                        {cv_evidence_html if cv_evidence_html else "<p class='text-xs text-slate-400'>Add projects to see STAR evidence.</p>"}
-                    </div>
-
-                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                        <h4 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-2">Recommended Skill Additions</h4>
-                        <div class="space-y-2">
-                            {' '.join([f"<div class='p-2.5 bg-amber-50 border border-amber-200 rounded-xl text-xs font-semibold text-amber-800 flex items-center space-x-2'><span>&bull;</span> <span>{g}</span></div>" for g in analysis.get('skill_gaps', [])]) if analysis.get('skill_gaps') else "<p class='text-xs text-slate-400'>No gaps detected.</p>"}
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </main>
-    </body>
-    </html>
     """
     return HTMLResponse(content=html)
 
@@ -951,6 +1056,7 @@ async def admin_jobs_page(request: Request):
     if not is_authenticated(request):
         return RedirectResponse(url="/login", status_code=303)
 
+    jobs = firebase_manager.get_opportunities("job")
     internships = firebase_manager.get_opportunities("internship")
     freelance = firebase_manager.get_opportunities("freelance")
 
@@ -980,7 +1086,9 @@ async def admin_jobs_page(request: Request):
     with open(template_path, "r", encoding="utf-8") as f:
         html = f.read()
     html = (
-        html.replace("__INTERNSHIPS_COUNT__", str(len(internships)))
+        html.replace("__JOBS_COUNT__", str(len(jobs)))
+        .replace("__JOBS_ROWS__", render_rows(jobs, "job"))
+        .replace("__INTERNSHIPS_COUNT__", str(len(internships)))
         .replace("__INTERNSHIPS_ROWS__", render_rows(internships, "internship"))
         .replace("__FREELANCE_COUNT__", str(len(freelance)))
         .replace("__FREELANCE_ROWS__", render_rows(freelance, "freelance"))
