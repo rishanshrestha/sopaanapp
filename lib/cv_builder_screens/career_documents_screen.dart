@@ -5,6 +5,7 @@ import '../components/custom_bottom_nav_bar.dart';
 import '../viewmodel/build_my_cv_viewmodel.dart';
 import 'build_my_cv_screen.dart';
 import 'convert_to_cv.dart';
+import 'cv_upload_screen.dart';
 
 class CareerDocumentsScreen extends StatelessWidget {
   const CareerDocumentsScreen({super.key});
@@ -82,6 +83,61 @@ class CareerDocumentsScreen extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 13.5,
                   color: Color(0xFF667085),
+                ),
+              ),
+              const SizedBox(height: 16),
+              InkWell(
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const CvUploadScreen(),
+                  ),
+                ),
+                borderRadius: BorderRadius.circular(16),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 22),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF0FBF9),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: const Color(0xFF99E6D8),
+                      width: 1.5,
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF42B39E),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(
+                          Icons.upload_outlined,
+                          color: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      const Text(
+                        'Upload Your CV',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF0B1220),
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      const Text(
+                        'PDF or DOCX — we\'ll analyze it with AI',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF667085),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 20),

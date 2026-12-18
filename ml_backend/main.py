@@ -1,3 +1,4 @@
+from fastapi import HTTPException
 import os
 import json
 import uuid
@@ -924,6 +925,46 @@ async def user_detail_editor(request: Request, user_id: str):
         </div>
         """
 
+    roadmap_data = user.get("careerRoadmap") if isinstance(user.get("careerRoadmap"), dict) else {}
+    roadmap_steps = roadmap_data.get("steps", [])
+    roadmap_html = ""
+    if not roadmap_steps:
+        roadmap_html = "<p class='text-xs text-slate-400 italic'>No roadmap steps yet.</p>"
+    else:
+        for idx, step in enumerate(roadmap_steps):
+            s_title = step.get("title", "")
+            s_desc = step.get("description", "")
+            s_time = step.get("timeframe", "")
+            roadmap_html += f"""
+            <div class='flex items-start justify-between bg-slate-50 border border-slate-200 p-3 rounded-xl mb-2 text-xs'>
+                <div>
+                    <p class='font-bold text-slate-800'>{idx + 1}. {s_title} <span class='text-teal-600 font-semibold'>({s_time})</span></p>
+                    <p class='text-slate-600 mt-1'>{s_desc}</p>
+                </div>
+                <form action='/admin/user/{user_id}/delete-roadmap-step' method='POST' class='ml-3'>
+                    <input type='hidden' name='step_index' value='{idx}' />
+                    <button type='submit' class='text-red-500 hover:text-red-700 font-bold'>Delete</button>
+                </form>
+            </div>
+            """
+
+    readiness_score = analysis.get("readiness_score", analysis.get("match_score", 0))
+    matched_skills = ", ".join(analysis.get("matched_skills", [])) or "None"
+    missing_skills = ", ".join(analysis.get("missing_skills", [])) or "None"
+    recommendations = analysis.get("recommendations", [])
+    recs_html = "".join([f"<li class='text-xs text-slate-700 mb-1'>&bull; {r}</li>" for r in recommendations]) or "<li class='text-xs text-slate-400 italic'>No recommendations.</li>"
+
+    cv_data = user.get("cv")
+    cv_url = user.get("cvUrl") or (cv_data.get("url") if isinstance(cv_data, dict) else "")
+    cv_name = user.get("cvFileName") or (cv_data.get("fileName") if isinstance(cv_data, dict) else "Uploaded CV")
+    if cv_url:
+        cv_section_html = f"<a href='{cv_url}' target='_blank' class='inline-flex items-center px-3 py-1.5 bg-teal-600 text-white text-xs font-bold rounded-lg hover:bg-teal-700'>Open {cv_name}</a>"
+    elif isinstance(cv_data, dict) and cv_data:
+        cv_rows = "".join([f"<p class='text-xs text-slate-700 mb-1'><strong>{k}:</strong> {v}</p>" for k, v in cv_data.items()])
+        cv_section_html = f"<div class='bg-slate-50 border border-slate-200 p-3 rounded-xl'>{cv_rows}</div>"
+    else:
+        cv_section_html = "<p class='text-xs text-slate-400 italic'>No CV uploaded yet.</p>"
+
     conn_status = "Connected"
     conn_badge = "bg-teal-50 text-teal-700 border-teal-200"
     users = [user]
@@ -942,11 +983,135 @@ async def user_detail_editor(request: Request, user_id: str):
     </tr>
     """
 
-    html = f"""
-    
+    html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile — {name}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+    <div class="max-w-5xl mx-auto px-6 py-8">
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <a href="/" class="text-sm font-semibold text-teal-600 hover:underline">&larr; Back to Dashboard</a>
+                <h1 class="text-2xl font-bold mt-1">{name}</h1>
+                <p class="text-sm text-slate-500">{email} · {target_role or 'No target role'}</p>
+            </div>
+            <a href="/admin/jobs" class="px-4 py-2 bg-slate-900 text-white text-xs font-bold rounded-xl hover:bg-teal-600 transition">Jobs &amp; Learning Plans</a>
+        </div>
 
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="md:col-span-1 bg-white border border-slate-200 rounded-2xl p-5">
+                <h2 class="font-bold text-sm mb-4">Profile Info</h2>
+                <form action="/admin/user/{user_id}/update-info" method="POST" class="space-y-3 text-xs">
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Full Name</label>
+                        <input type="text" name="name" value="{name}" class="w-full border border-slate-200 rounded-lg px-3 py-2" />
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Target Role</label>
+                        <input type="text" name="target_role" value="{target_role}" class="w-full border border-slate-200 rounded-lg px-3 py-2" />
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Phone</label>
+                        <input type="text" name="phone" value="{phone}" class="w-full border border-slate-200 rounded-lg px-3 py-2" />
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Location</label>
+                        <input type="text" name="location" value="{location}" class="w-full border border-slate-200 rounded-lg px-3 py-2" />
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Bio</label>
+                        <textarea name="bio" rows="3" class="w-full border border-slate-200 rounded-lg px-3 py-2">{bio}</textarea>
+                    </div>
+                    <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-2 rounded-lg transition">Save Profile</button>
+                </form>
+            </div>
 
-    """
+            <div class="md:col-span-2 space-y-6">
+                <div class="bg-white border border-slate-200 rounded-2xl p-5">
+                    <h2 class="font-bold text-sm mb-3">Skills ({len(skills)})</h2>
+                    {render_chips(skills, 'skills')}
+                    <form action="/admin/user/{user_id}/add-item" method="POST" class="flex gap-2 mt-3">
+                        <input type="hidden" name="field" value="skills" />
+                        <input type="text" name="item" placeholder="Add skill..." required class="flex-1 border border-slate-200 rounded-lg px-3 py-1.5 text-xs" />
+                        <button type="submit" class="bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Add</button>
+                    </form>
+                </div>
+
+                <div class="bg-white border border-slate-200 rounded-2xl p-5">
+                    <h2 class="font-bold text-sm mb-3">Projects ({len(projects)})</h2>
+                    {render_chips(projects, 'projects')}
+                    <form action="/admin/user/{user_id}/add-item" method="POST" class="flex gap-2 mt-3">
+                        <input type="hidden" name="field" value="projects" />
+                        <input type="text" name="item" placeholder="Add project..." required class="flex-1 border border-slate-200 rounded-lg px-3 py-1.5 text-xs" />
+                        <button type="submit" class="bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Add</button>
+                    </form>
+                </div>
+
+                <div class="bg-white border border-slate-200 rounded-2xl p-5">
+                    <h2 class="font-bold text-sm mb-3">Education ({len(education)})</h2>
+                    {render_chips(education, 'education')}
+                </div>
+
+                <div class="bg-white border border-slate-200 rounded-2xl p-5">
+                    <h2 class="font-bold text-sm mb-3">Experience ({len(experience)})</h2>
+                    {render_chips(experience, 'experience')}
+                </div>
+
+                <div class="bg-white border border-slate-200 rounded-2xl p-5">
+                    <h2 class="font-bold text-sm mb-3">Certifications ({len(certifications)})</h2>
+                    {render_chips(certifications, 'certifications')}
+                </div>
+
+                <div class="bg-white border border-slate-200 rounded-2xl p-5">
+                    <h2 class="font-bold text-sm mb-3">Career Roadmap ({len(roadmap_steps)} steps)</h2>
+                    {roadmap_html}
+                    <form action="/admin/user/{user_id}/add-roadmap-step" method="POST" class="space-y-2 mt-3">
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" name="title" placeholder="Step title..." required class="border border-slate-200 rounded-lg px-3 py-1.5 text-xs" />
+                            <input type="text" name="timeframe" placeholder="e.g. Weeks 1-2" value="Weeks 1-2" class="border border-slate-200 rounded-lg px-3 py-1.5 text-xs" />
+                        </div>
+                        <div class="flex gap-2">
+                            <input type="text" name="description" placeholder="Step description..." required class="flex-1 border border-slate-200 rounded-lg px-3 py-1.5 text-xs" />
+                            <button type="submit" class="bg-teal-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Add Step</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="bg-white border border-slate-200 rounded-2xl p-5">
+                    <h2 class="font-bold text-sm mb-3">Uploaded / Saved CV</h2>
+                    {cv_section_html}
+                </div>
+
+                <div class="bg-white border border-slate-200 rounded-2xl p-5">
+                    <h2 class="font-bold text-sm mb-3">Full Career Analysis</h2>
+                    <div class="grid grid-cols-3 gap-3 mb-3 text-xs">
+                        <div class="bg-slate-50 border border-slate-200 p-3 rounded-xl">
+                            <p class="text-slate-500">Readiness Score</p>
+                            <p class="text-lg font-bold text-teal-600">{readiness_score}%</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 p-3 rounded-xl">
+                            <p class="text-slate-500">Matched Skills</p>
+                            <p class="font-semibold text-slate-800 mt-1">{matched_skills}</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 p-3 rounded-xl">
+                            <p class="text-slate-500">Missing Skills</p>
+                            <p class="font-semibold text-rose-600 mt-1">{missing_skills}</p>
+                        </div>
+                    </div>
+                    <h3 class="font-bold text-xs text-slate-700 mb-1">Recommendations</h3>
+                    <ul class="list-none pl-1 mb-3">{recs_html}</ul>
+                    <h3 class="font-bold text-xs text-slate-700 mb-1">AI CV Evidence</h3>
+                    {cv_evidence_html or "<p class='text-xs text-slate-400 italic'>No CV evidence generated yet.</p>"}
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>"""
     return HTMLResponse(content=html)
 
 # --- Admin Protected Post Actions ---
@@ -1059,6 +1224,7 @@ async def admin_jobs_page(request: Request):
     jobs = firebase_manager.get_opportunities("job")
     internships = firebase_manager.get_opportunities("internship")
     freelance = firebase_manager.get_opportunities("freelance")
+    learning_plans = firebase_manager.get_opportunities("learning_plan")
 
     def render_rows(items, kind):
         if not items:
@@ -1082,6 +1248,28 @@ async def admin_jobs_page(request: Request):
             </tr>"""
         return rows
 
+    def render_learning_rows(items):
+        if not items:
+            return '<tr><td colspan="5" style="text-align:center;color:#64748b;">No learning plans yet.</td></tr>'
+        rows = ""
+        for item in items:
+            pdf_link = f'<a href="{item.get("pdf_url", "")}" target="_blank">PDF</a>' if item.get("pdf_url") else "—"
+            quiz_count = len(item.get("quiz_questions", []))
+            rows += f"""
+            <tr>
+                <td><strong>{item.get("title", "")}</strong></td>
+                <td>{item.get("tag", "")} ({item.get("difficulty", "")})</td>
+                <td>{pdf_link}</td>
+                <td>{quiz_count} Qs</td>
+                <td>
+                    <form method="post" action="/admin/learning/delete" style="margin:0;">
+                        <input type="hidden" name="item_id" value="{item.get("id", "")}"/>
+                        <button type="submit" style="background:#ef4444;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;">Delete</button>
+                    </form>
+                </td>
+            </tr>"""
+        return rows
+
     template_path = os.path.join(os.path.dirname(__file__), "templates", "admin_jobs.html")
     with open(template_path, "r", encoding="utf-8") as f:
         html = f.read()
@@ -1092,6 +1280,8 @@ async def admin_jobs_page(request: Request):
         .replace("__INTERNSHIPS_ROWS__", render_rows(internships, "internship"))
         .replace("__FREELANCE_COUNT__", str(len(freelance)))
         .replace("__FREELANCE_ROWS__", render_rows(freelance, "freelance"))
+        .replace("__LEARNING_PLANS_COUNT__", str(len(learning_plans)))
+        .replace("__LEARNING_PLANS_ROWS__", render_learning_rows(learning_plans))
     )
     return HTMLResponse(content=html)
 
@@ -1132,6 +1322,114 @@ async def admin_jobs_delete(
 
     firebase_manager.delete_opportunity(kind, item_id)
     return RedirectResponse(url="/admin/jobs", status_code=303)
+
+
+def _parse_quiz_text(quiz_text: str) -> List[Dict[str, Any]]:
+    """Parse lines of `Question | OptA, OptB, OptC | CorrectIndex` into quiz dicts."""
+    questions: List[Dict[str, Any]] = []
+    for raw_line in (quiz_text or "").splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        parts = [p.strip() for p in line.split("|")]
+        if len(parts) < 2:
+            continue
+        q_text = parts[0]
+        options = [o.strip() for o in parts[1].split(",") if o.strip()]
+        if not options:
+            continue
+        try:
+            correct_idx = int(parts[2]) if len(parts) > 2 else 0
+        except ValueError:
+            correct_idx = 0
+        correct_idx = max(0, min(correct_idx, len(options) - 1))
+        questions.append({
+            "question": q_text,
+            "options": options,
+            "correct_index": correct_idx,
+        })
+    return questions
+
+
+@app.post("/admin/learning/add")
+async def admin_learning_add(
+    request: Request,
+    title: str = Form(...),
+    tag: str = Form("Technical"),
+    priority: str = Form("High"),
+    duration: str = Form("4 hrs"),
+    difficulty: str = Form("Beginner"),
+    reason: str = Form(""),
+    pdf_url: str = Form(""),
+    quiz_text: str = Form(""),
+):
+    if not is_authenticated(request):
+        return RedirectResponse(url="/login", status_code=303)
+
+    quiz_questions = _parse_quiz_text(quiz_text)
+    firebase_manager.add_opportunity("learning_plan", {
+        "title": title.strip(),
+        "tag": tag.strip(),
+        "priority": priority.strip(),
+        "duration": duration.strip(),
+        "difficulty": difficulty.strip(),
+        "type": "PDF + Quiz" if (pdf_url.strip() and quiz_questions) else ("PDF" if pdf_url.strip() else "Quiz"),
+        "reason": reason.strip(),
+        "pdf_url": pdf_url.strip(),
+        "quiz_questions": quiz_questions,
+        "status": "Published",
+    })
+    return RedirectResponse(url="/admin/jobs", status_code=303)
+
+
+@app.post("/admin/learning/delete")
+async def admin_learning_delete(
+    request: Request,
+    item_id: str = Form(...),
+):
+    if not is_authenticated(request):
+        return RedirectResponse(url="/login", status_code=303)
+
+    firebase_manager.delete_opportunity("learning_plan", item_id)
+    return RedirectResponse(url="/admin/jobs", status_code=303)
+
+
+@app.get("/api/learning-plans")
+async def api_learning_plans():
+    plans = firebase_manager.get_opportunities("learning_plan")
+    return {"status": "success", "learning_plans": plans}
+
+
+@app.post("/api/upload-cv")
+async def api_upload_cv(payload: Dict[str, Any]):
+    user_id = str(payload.get("user_id") or "").strip()
+    if not user_id:
+        raise HTTPException(status_code=400, detail="user_id is required")
+
+    cv_data = payload.get("cv") if isinstance(payload.get("cv"), dict) else {}
+    cv_url = str(payload.get("cv_url") or cv_data.get("url") or "").strip()
+    cv_name = str(payload.get("file_name") or cv_data.get("fileName") or "CV").strip()
+    skills = [str(s).strip() for s in (payload.get("skills") or cv_data.get("skills") or []) if str(s).strip()]
+    projects = [str(p).strip() for p in (payload.get("projects") or cv_data.get("projects") or []) if str(p).strip()]
+    target_role = str(payload.get("target_role") or cv_data.get("targetRole") or "").strip()
+
+    update_payload: Dict[str, Any] = {
+        "cv": cv_data or {"fileName": cv_name, "url": cv_url},
+        "cvFileName": cv_name,
+    }
+    if cv_url:
+        update_payload["cvUrl"] = cv_url
+    if skills:
+        update_payload["skills"] = skills
+    if projects:
+        update_payload["projects"] = projects
+    if target_role:
+        update_payload["targetRole"] = target_role
+
+    firebase_manager.save_user_profile(user_id, update_payload)
+    from ml.cv_upload_ml import analyze_uploaded_cv
+    analysis = analyze_uploaded_cv(update_payload["cv"], skills, projects, target_role)
+    return {"status": "success", "cv": update_payload["cv"], "analysis": analysis}
 
 @app.post("/api/match-jobs")
 async def match_jobs(payload: Dict[str, Any]):

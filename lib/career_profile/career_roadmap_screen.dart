@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../model/career_roadmap_model.dart';
 import '../viewmodel/career_roadmap_viewmodel.dart';
+import 'personalised_learning_screen.dart';
 
 class CareerRoadmapScreen extends StatefulWidget {
   final List<String> skills;
@@ -582,33 +583,39 @@ class _CareerRoadmapScreenState extends State<CareerRoadmapScreen> {
                     SizedBox(
                       width: double.infinity,
                       height: 39,
-                      child: ElevatedButton(
-                        onPressed: widget.onStartLearning ??
-                            () => _viewModel.toggleStep(index),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: _teal,
-                          foregroundColor: Colors.white,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                        ),
-                        child: const Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              'Start Learning',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
+                      child: Material(
+                        color: _teal,
+                        borderRadius: BorderRadius.circular(12),
+                        child: InkWell(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    const PersonalisedLearningScreen(),
                               ),
-                            ),
-                            SizedBox(width: 7),
-                            Icon(
-                              Icons.arrow_forward_rounded,
-                              size: 16,
-                            ),
-                          ],
+                            );
+                          },
+                          borderRadius: BorderRadius.circular(12),
+                          child: const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                'Start Learning',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              SizedBox(width: 7),
+                              Icon(
+                                Icons.arrow_forward_rounded,
+                                size: 16,
+                                color: Colors.white,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),

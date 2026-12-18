@@ -645,6 +645,82 @@
                 </div>
             </section>
 
+            <!-- Add Learning Plan (PDF + Quiz) -->
+            <section class="card">
+                <div class="section-header">
+                    <div>
+                        <h2>Add Learning Plan (PDF &amp; Quiz)</h2>
+                        <p>Publish a learning plan with a PDF link and quiz questions to Firebase &amp; the app.</p>
+                    </div>
+                    <span class="badge">__LEARNING_PLANS_COUNT__ Plans</span>
+                </div>
+
+                <form method="post" action="/admin/learning/add" class="form-grid">
+                    <div class="field">
+                        <label>Title</label>
+                        <input type="text" name="title" placeholder="e.g. Docker Fundamentals" required />
+                    </div>
+                    <div class="field">
+                        <label>Category Tag</label>
+                        <select name="tag">
+                            <option value="Technical">Technical</option>
+                            <option value="Tools">Tools</option>
+                            <option value="Soft Skills">Soft Skills</option>
+                            <option value="Career">Career</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Priority</label>
+                        <select name="priority">
+                            <option value="High">High</option>
+                            <option value="Medium">Medium</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Difficulty</label>
+                        <select name="difficulty">
+                            <option value="Beginner">Beginner</option>
+                            <option value="Intermediate">Intermediate</option>
+                            <option value="Advanced">Advanced</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Duration</label>
+                        <input type="text" name="duration" placeholder="e.g. 4 hrs" value="4 hrs" />
+                    </div>
+                    <div class="field">
+                        <label>PDF URL</label>
+                        <input type="url" name="pdf_url" placeholder="https://example.com/docker-guide.pdf" />
+                    </div>
+                    <div class="field full">
+                        <label>Reason / Summary</label>
+                        <input type="text" name="reason" placeholder="Why this plan is recommended for learners" />
+                    </div>
+                    <div class="field full">
+                        <label>Quiz Questions (one per line: Question | Opt1, Opt2, Opt3 | CorrectIndex 0-based)</label>
+                        <textarea name="quiz_text" rows="4" placeholder="What is a Docker container? | A lightweight isolated process, A physical server, A database | 0"></textarea>
+                    </div>
+                    <div class="field full">
+                        <button type="submit" class="btn-primary">Publish Learning Plan</button>
+                    </div>
+                </form>
+
+                <div class="table-wrapper" style="margin-top:20px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Tag &amp; Level</th>
+                                <th>PDF</th>
+                                <th>Quiz</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>__LEARNING_PLANS_ROWS__</tbody>
+                    </table>
+                </div>
+            </section>
+
         </main>
     </div>
 

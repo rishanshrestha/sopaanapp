@@ -5,6 +5,7 @@ import '../components/custom_bottom_nav_bar.dart';
 import 'analyse_skills_screen.dart';
 import 'career_recommendations_screen.dart';
 import 'career_roadmap_screen.dart';
+import 'personalised_learning_screen.dart';
 import 'project_career_analysis_screen.dart';
 import 'skill_gap_page.dart';
 
@@ -306,11 +307,8 @@ class _CareerIntelligenceScreenState extends State<CareerIntelligenceScreen> {
                                 onTap: () => Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                    builder: (_) => CareerRoadmapScreen(
-                                      skills: skills,
-                                      projects: projects,
-                                      targetRole: targetRole,
-                                    ),
+                                    builder: (_) =>
+                                        const PersonalisedLearningScreen(),
                                   ),
                                 ),
                               ),

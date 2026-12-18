@@ -51,3 +51,23 @@ class CVRepository {
     return null;
   }
 }
+
+Future<void> saveCV(Map<String, dynamic> cvData) async {
+  try {
+    final user = FirebaseAuth.instance.currentUser;
+
+    if (user == null) {
+      throw Exception('Please login first');
+    }
+
+    await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
+      'cv': cvData,
+      'cvUpdatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+
+    debugPrint('CV saved successfully');
+  } catch (e) {
+    debugPrint('Could not save CV: $e');
+    rethrow;
+  }
+}

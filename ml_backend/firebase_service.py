@@ -129,8 +129,17 @@ class FirebaseManager:
         with open(data_file, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2)
 
+    def _collection_name(self, kind: str) -> str:
+        if kind in ("job", "jobs"):
+            return "jobs"
+        if kind == "internship":
+            return "internships"
+        if kind in ("learning", "learning_plan", "learning_plans"):
+            return "learning_plans"
+        return "freelance_projects"
+
     def get_opportunities(self, kind: str) -> List[Dict[str, Any]]:
-        collection = "jobs" if kind in ("job", "jobs") else ("internships" if kind == "internship" else "freelance_projects")
+        collection = self._collection_name(kind)
         if self.db is not None:
             try:
                 docs = self.db.collection(collection).stream()
@@ -146,7 +155,7 @@ class FirebaseManager:
         return list(local.get(collection, []))
 
     def add_opportunity(self, kind: str, item: Dict[str, Any]) -> str:
-        collection = "jobs" if kind in ("job", "jobs") else ("internships" if kind == "internship" else "freelance_projects")
+        collection = self._collection_name(kind)
         item_id = item.get("id") or os.urandom(6).hex()
         item["id"] = item_id
         if self.db is not None:
@@ -163,7 +172,7 @@ class FirebaseManager:
         return item_id
 
     def delete_opportunity(self, kind: str, item_id: str):
-        collection = "jobs" if kind in ("job", "jobs") else ("internships" if kind == "internship" else "freelance_projects")
+        collection = self._collection_name(kind)
         if self.db is not None:
             try:
                 self.db.collection(collection).document(item_id).delete()
