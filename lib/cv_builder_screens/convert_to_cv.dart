@@ -555,6 +555,13 @@ class _CVFromProfileScreenState extends State<CVFromProfileScreen> {
             color: Color(0xFF0B1220),
           ),
         ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.close_rounded, color: Color(0xFF111827)),
+            tooltip: 'Back to Career Documents',
+            onPressed: () => Navigator.maybePop(context),
+          ),
+        ],
       ),
       bottomNavigationBar: const CustomBottomNavBar(currentIndex: 3),
       body: doc == null
