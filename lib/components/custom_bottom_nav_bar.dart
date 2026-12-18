@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../career_profile/career_intelligence_screen.dart';
 import '../career_profile/career_profile_screen.dart';
-import '../cv_builder_screens/convert_to_cv.dart';
+import '../cv_builder_screens/career_documents_screen.dart';
 import '../home/homepage.dart';
 import '../job/jobs_page.dart';
 
@@ -50,8 +50,7 @@ class CustomBottomNavBar extends StatelessWidget {
       case 3: // CV
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => const CVFromProfileScreen()),
-        );
+          MaterialPageRoute(builder: (_) => const CareerDocumentsScreen()),        );
         break;
     }
   }
