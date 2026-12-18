@@ -26,7 +26,7 @@ class FreelanceProject {
     return FreelanceProject(
       id: id,
       title: _text(map['title'], 'Freelance Project'),
-      budget: _text(map['budget'], 'Negotiable'),
+      budget: _text(map['budget'] ?? map['location'], 'Negotiable'),
       duration: _text(map['duration'], ''),
       description: _text(map['description'], ''),
       skills: listFrom(map['skills']),

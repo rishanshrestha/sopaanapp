@@ -1,61 +1,669 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
-    <title>Sopaan Admin - Jobs & Internships</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sopaan Admin | Opportunities</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
     <style>
-        body { font-family: system-ui, sans-serif; background: #f8fafc; margin: 0; padding: 24px; color: #0f172a; }
-        .container { max-width: 1000px; margin: 0 auto; }
-        .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
-        .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 20px; margin-bottom: 24px; }
-        input, select, textarea { width: 100%; padding: 10px; margin: 6px 0 12px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; }
-        .btn { background: #14b8a6; color: #fff; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        th, td { text-align: left; padding: 10px; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
-        th { color: #475569; font-weight: 600; }
-        a { color: #0f172a; text-decoration: none; font-weight: 600; }
+        :root {
+            --primary: #14b8a6;
+            --primary-dark: #0f998b;
+            --bg: #f5f8fc;
+            --white: #ffffff;
+            --text: #172033;
+            --muted: #8490a5;
+            --border: #e8edf4;
+            --sidebar: #102d35;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background: var(--sidebar);
+            color: white;
+            padding: 28px 18px;
+            position: fixed;
+            height: 100vh;
+        }
+
+        .brand {
+            font-size: 25px;
+            font-weight: 800;
+            margin: 5px 12px 45px;
+            letter-spacing: -1px;
+        }
+
+        .brand span {
+            color: #2dd4bf;
+        }
+
+        .nav-label {
+            font-size: 11px;
+            color: #829ba1;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            margin: 25px 12px 12px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 13px 14px;
+            margin-bottom: 7px;
+            border-radius: 10px;
+            color: #c4d3d6;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: .2s;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: rgba(45, 212, 191, .16);
+            color: #5eead4;
+        }
+
+        /* Main */
+        .main {
+            margin-left: 250px;
+            width: calc(100% - 250px);
+            padding: 32px 42px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+            gap: 20px;
+        }
+
+        .topbar h1 {
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -.8px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .admin-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: white;
+            padding: 9px 15px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        .avatar {
+            background: #ccfbf1;
+            color: #0f766e;
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            font-weight: 800;
+        }
+
+        .admin-profile strong {
+            font-size: 13px;
+        }
+
+        .admin-profile small {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 3px;
+        }
+
+        /* Statistics */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 23px;
+            border-radius: 15px;
+            transition: .2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(15, 23, 42, .05);
+        }
+
+        .stat-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-size: 20px;
+            margin-bottom: 17px;
+        }
+
+        .teal {
+            background: #ccfbf1;
+        }
+
+        .blue {
+            background: #dbeafe;
+        }
+
+        .purple {
+            background: #ede9fe;
+        }
+
+        .orange {
+            background: #ffedd5;
+        }
+
+        .stat-card p {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .stat-card h2 {
+            font-size: 29px;
+            margin-top: 8px;
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 26px;
+            margin-bottom: 25px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 23px;
+            gap: 15px;
+        }
+
+        .section-header h2 {
+            font-size: 18px;
+            font-weight: 750;
+        }
+
+        .section-header p {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 6px;
+        }
+
+        /* Form */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 650;
+            margin-bottom: 8px;
+            color: #475569;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+            font-family: inherit;
+            font-size: 13px;
+            background: #fbfdff;
+            outline: none;
+            transition: .2s;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(20, 184, 166, .1);
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        /* Table */
+        .table-controls {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .search {
+            max-width: 330px;
+        }
+
+        .filter {
+            max-width: 190px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #64748b;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            font-weight: 700;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 16px 13px;
+            border-bottom: 1px solid var(--border);
+            font-size: 12px;
+        }
+
+        td {
+            color: #475569;
+        }
+
+        td:first-child {
+            color: var(--text);
+            font-weight: 650;
+        }
+
+        tbody tr:hover {
+            background: #f8fdfc;
+        }
+
+        .action-btn {
+            padding: 7px 11px;
+            border-radius: 7px;
+            border: none;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 650;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .edit {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+        .delete {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 10px;
+            background: #ccfbf1;
+            color: #0f766e;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        /* Responsive */
+        @media(max-width: 1050px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .main {
+                padding: 25px;
+            }
+        }
+
+        @media(max-width: 700px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main {
+                margin-left: 0;
+                width: 100%;
+                padding: 20px 15px;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 16px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .field.full {
+                grid-column: auto;
+            }
+
+            .topbar {
+                align-items: flex-start;
+            }
+
+            .admin-profile {
+                display: none;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            .table-controls {
+                flex-direction: column;
+            }
+
+            .search,
+            .filter {
+                max-width: 100%;
+            }
+        }
     </style>
 </head>
+
 <body>
-    <div class="container">
-        <div class="topbar">
-            <h1>Jobs & Internships (Firebase)</h1>
-            <a href="/">← Back to Dashboard</a>
-        </div>
-        <div class="card">
-            <h2>Add Opportunity</h2>
-            <form method="post" action="/admin/jobs/add">
-                <label>Type</label>
-                <select name="kind">
-                    <option value="internship">Internship</option>
-                    <option value="freelance">Freelance</option>
-                </select>
-                <label>Title / Role</label>
-                <input type="text" name="title" placeholder="e.g. Flutter Developer Intern" required />
-                <label>Company / Client</label>
-                <input type="text" name="company" placeholder="e.g. Sopaan Tech" required />
-                <label>Location / Budget</label>
-                <input type="text" name="location" placeholder="e.g. Remote / $500" />
-                <label>Required Skills (comma separated)</label>
-                <input type="text" name="skills_csv" placeholder="e.g. Flutter, Dart, Firebase" />
-                <label>Description</label>
-                <textarea name="description" rows="3" placeholder="Short role description..."></textarea>
-                <button type="submit" class="btn">Add to Firebase</button>
-            </form>
-        </div>
-        <div class="card">
-            <h2>Internships (__INTERNSHIPS_COUNT__)</h2>
-            <table>
-                <thead><tr><th>Title</th><th>Company</th><th>Location</th><th>Skills</th><th>Action</th></tr></thead>
-                <tbody>__INTERNSHIPS_ROWS__</tbody>
-            </table>
-        </div>
-        <div class="card">
-            <h2>Freelance (__FREELANCE_COUNT__)</h2>
-            <table>
-                <thead><tr><th>Title</th><th>Client</th><th>Budget</th><th>Skills</th><th>Action</th></tr></thead>
-                <tbody>__FREELANCE_ROWS__</tbody>
-            </table>
-        </div>
+    <div class="layout">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">sopaan<span>.</span></div>
+
+            <div class="nav-label">MAIN MENU</div>
+            <a href="/" class="nav-item">⌂ Dashboard</a>
+            <a href="/admin/jobs" class="nav-item active">▣ Opportunities</a>
+            <a href="/admin/users" class="nav-item">♙ Users</a>
+            <a href="/admin/applications" class="nav-item">▤ Applications</a>
+
+            <div class="nav-label">MANAGEMENT</div>
+            <a href="/admin/settings" class="nav-item">⚙ Settings</a>
+            <a href="/" class="nav-item">← Back to Dashboard</a>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main">
+
+            <header class="topbar">
+                <div>
+                    <h1>Jobs & Internships</h1>
+                    <p class="subtitle">Manage opportunities and career openings on Sopaan.</p>
+                </div>
+
+                <div class="admin-profile">
+                    <div class="avatar">SA</div>
+                    <div>
+                        <strong>Sopaan Admin</strong>
+                        <small>Administrator</small>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Statistics -->
+            <section class="stats">
+                <div class="stat-card">
+                    <div class="stat-icon teal">▣</div>
+                    <p>Total Jobs</p>
+                    <h2>__JOBS_COUNT__</h2>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon blue">♙</div>
+                    <p>Internships</p>
+                    <h2>__INTERNSHIPS_COUNT__</h2>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon purple">✦</div>
+                    <p>Freelance</p>
+                    <h2>__FREELANCE_COUNT__</h2>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon orange">◎</div>
+                    <p>Total Opportunities</p>
+                    <h2>__TOTAL_COUNT__</h2>
+                </div>
+            </section>
+
+            <!-- Add Opportunity -->
+            <section class="card">
+                <div class="section-header">
+                    <div>
+                        <h2>+ Add New Opportunity</h2>
+                        <p>Create a new job, internship or freelance opportunity.</p>
+                    </div>
+                    <span class="badge">Firebase Connected</span>
+                </div>
+
+                <form method="post" action="/admin/jobs/add">
+                    <div class="form-grid">
+
+                        <div class="field">
+                            <label>Opportunity Type *</label>
+                            <select name="kind" required>
+                                <option value="job">Job</option>
+                                <option value="internship">Internship</option>
+                                <option value="freelance">Freelance</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label>Job Title / Role *</label>
+                            <input type="text" name="title" placeholder="e.g. Flutter Developer Intern" required>
+                        </div>
+
+                        <div class="field">
+                            <label>Company / Client *</label>
+                            <input type="text" name="company" placeholder="e.g. Sopaan Technologies" required>
+                        </div>
+
+                        <div class="field">
+                            <label>Location / Budget</label>
+                            <input type="text" name="location" placeholder="e.g. Kathmandu / Remote / $500">
+                        </div>
+
+                        <div class="field full">
+                            <label>Required Skills</label>
+                            <input type="text" name="skills_csv" placeholder="Flutter, Dart, Firebase, Python">
+                        </div>
+
+                        <div class="field full">
+                            <label>Opportunity Description</label>
+                            <textarea name="description" rows="4"
+                                placeholder="Describe responsibilities, requirements and benefits..."></textarea>
+                        </div>
+
+                        <div class="field full">
+                            <button type="submit" class="btn">
+                                + Publish Opportunity
+                            </button>
+                        </div>
+
+                    </div>
+                </form>
+            </section>
+
+            <!-- Jobs -->
+            <section class="card">
+                <div class="section-header">
+                    <div>
+                        <h2>Job Opportunities</h2>
+                        <p>Manage all available full-time and part-time jobs.</p>
+                    </div>
+                    <span class="badge">__JOBS_COUNT__ Jobs</span>
+                </div>
+
+                <div class="table-controls">
+                    <input class="search" type="search" placeholder="Search opportunities..."
+                        data-table-search="jobsTable">
+                </div>
+
+                <div class="table-wrapper">
+                    <table id="jobsTable">
+                        <thead>
+                            <tr>
+                                <th>Job Title</th>
+                                <th>Company</th>
+                                <th>Location</th>
+                                <th>Skills</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>__JOBS_ROWS__</tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Internships -->
+            <section class="card">
+                <div class="section-header">
+                    <div>
+                        <h2>Internship Opportunities</h2>
+                        <p>Manage student and graduate internship openings.</p>
+                    </div>
+                    <span class="badge">__INTERNSHIPS_COUNT__ Internships</span>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Company</th>
+                                <th>Location</th>
+                                <th>Skills</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>__INTERNSHIPS_ROWS__</tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Freelance -->
+            <section class="card">
+                <div class="section-header">
+                    <div>
+                        <h2>Freelance Opportunities</h2>
+                        <p>Manage available freelance projects and clients.</p>
+                    </div>
+                    <span class="badge">__FREELANCE_COUNT__ Projects</span>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Project Title</th>
+                                <th>Client</th>
+                                <th>Budget</th>
+                                <th>Skills</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>__FREELANCE_ROWS__</tbody>
+                    </table>
+                </div>
+            </section>
+
+        </main>
     </div>
+
+    <script>
+        // Search job listings without changing Firebase data.
+        document.querySelectorAll('[data-table-search]').forEach(input => {
+            input.addEventListener('input', function () {
+                const table = document.getElementById(this.dataset.tableSearch);
+                const query = this.value.toLowerCase();
+
+                table.querySelectorAll('tbody tr').forEach(row => {
+                    row.style.display = row.textContent.toLowerCase().includes(query)
+                        ? ''
+                        : 'none';
+                });
+            });
+        });
+    </script>
+
 </body>
+
 </html>

@@ -33,6 +33,7 @@ class Homepage extends StatefulWidget {
 
 class _HomepageState extends State<Homepage> {
   final user = FirebaseAuth.instance.currentUser;
+  // ignore: prefer_final_fields
   int _currentNavIndex = 0;
 
   // Palette from the React design

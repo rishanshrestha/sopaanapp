@@ -33,7 +33,6 @@ class CustomBottomNavBar extends StatelessWidget {
           MaterialPageRoute(builder: (_) => const JobsPage()),
         );
         break;
-        break;
       case 2: // Career
         Navigator.push(
           context,
