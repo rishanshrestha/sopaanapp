@@ -3,6 +3,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../components/custom_bottom_nav_bar.dart';
+import '../services/cv_pdf_service.dart';
+import '../view/model/cv_model.dart';
 
 /// Standalone screen: pulls everything the user has added to their profile
 /// (skills, projects, education, experience, certifications) from Firestore
@@ -428,43 +430,86 @@ class _CVFromProfileScreenState extends State<CVFromProfileScreen> {
                 ),
 
                 const SizedBox(height: 18),
+                // ── EXPORT & SHARE CV ACTION BUTTONS ─────────────────
+                Row(
+                  children: [
+                    Expanded(
+                      child: SizedBox(
+                        height: 48,
+                        child: ElevatedButton.icon(
+                          onPressed: () {
+                            final cvModel = CVModel.fromMap(cv);
+                            CvPdfService.exportAndShareCvPdf(context, cvModel);
+                          },
+                          icon: const Icon(Icons.share_rounded, size: 18, color: Colors.white),
+                          label: const Text(
+                            'Export & Share',
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF14B8A6),
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    SizedBox(
+                      height: 48,
+                      child: ElevatedButton.icon(
+                        onPressed: () {
+                          final cvModel = CVModel.fromMap(cv);
+                          CvPdfService.previewAndPrintCvPdf(context, cvModel);
+                        },
+                        icon: const Icon(Icons.print_rounded, size: 18, color: Color(0xFF0F172A)),
+                        label: const Text(
+                          'Preview',
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF0F172A),
+                          ),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFFF1F5F9),
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
                 SizedBox(
                   width: double.infinity,
-                  height: 48,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF14B8A6), Color(0xFF0EA5E9)],
-                      ),
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    child: ElevatedButton.icon(
-                      onPressed: _saving ? null : () => _save(cv),
-                      icon: _saving
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : const Icon(Icons.download_rounded,
-                              size: 18, color: Colors.white),
-                      label: Text(
-                        _saving ? 'Saving...' : 'Download CV',
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
-                        ),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.transparent,
-                        shadowColor: Colors.transparent,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(24),
-                        ),
+                  height: 42,
+                  child: TextButton.icon(
+                    onPressed: _saving ? null : () => _save(cv),
+                    icon: _saving
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Color(0xFF14B8A6),
+                            ),
+                          )
+                        : const Icon(Icons.cloud_upload_outlined, size: 18, color: Color(0xFF14B8A6)),
+                    label: Text(
+                      _saving ? 'Saving...' : 'Save CV to Cloud',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF14B8A6),
                       ),
                     ),
                   ),

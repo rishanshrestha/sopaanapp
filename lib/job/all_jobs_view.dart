@@ -55,7 +55,6 @@ class AllJobsView extends StatelessWidget {
   Widget _buildJobCard(BuildContext context, JobModel job) {
     const ink = Color(0xFF0B1220);
     const muted = Color(0xFF667085);
-    const teal = Color(0xFF14B8A6);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
