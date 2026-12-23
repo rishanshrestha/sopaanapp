@@ -1,11 +1,15 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../components/custom_bottom_nav_bar.dart';
 import '../viewmodel/build_my_cv_viewmodel.dart';
 import 'build_my_cv_screen.dart';
+import 'analyse_cv_ai_screen.dart';
 import 'convert_to_cv.dart';
 import 'cv_upload_screen.dart';
+
 
 class CareerDocumentsScreen extends StatelessWidget {
   const CareerDocumentsScreen({super.key});
@@ -160,6 +164,224 @@ class CareerDocumentsScreen extends StatelessWidget {
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: 14),
+              StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+                stream: FirebaseAuth.instance.currentUser == null
+                    ? null
+                    : FirebaseFirestore.instance
+                        .collection('users')
+                        .doc(FirebaseAuth.instance.currentUser!.uid)
+                        .snapshots(),
+                builder: (context, snapshot) {
+                  final data = snapshot.data?.data();
+                  final analysis = data?['cvAnalysis'] is Map<String, dynamic>
+                      ? data!['cvAnalysis'] as Map<String, dynamic>
+                      : null;
+                  final int score = (analysis?['readiness_score'] ??
+                          analysis?['match_score'] ??
+                          0) is int
+                      ? (analysis?['readiness_score'] ??
+                          analysis?['match_score'] ??
+                          0) as int
+                      : int.tryParse(
+                              (analysis?['readiness_score'] ??
+                                      analysis?['match_score'] ??
+                                      '0')
+                                  .toString()) ??
+                          0;
+                  final recs = analysis?['recommendations'] as List?;
+                  final String summary = (recs != null && recs.isNotEmpty)
+                      ? recs.first.toString()
+                      : (score >= 75
+                          ? 'Strong profile — a few improvements will boost it'
+                          : 'Upload or analyze your CV to see your score');
+
+                  return Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0E172A),
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [Color(0xFF38B2AC), Color(0xFF6366F1)],
+                            ),
+                            borderRadius: BorderRadius.circular(100),
+                          ),
+                          child: const Text(
+                            'Last Analysis',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '$score',
+                                  style: const TextStyle(
+                                    fontSize: 34,
+                                    fontWeight: FontWeight.w800,
+                                    color: Colors.white,
+                                    height: 1,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                const Text(
+                                  '/ 100',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: Color(0xFF94A3B8),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'CV Strength Score',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(100),
+                                    child: LinearProgressIndicator(
+                                      value: (score / 100).clamp(0.0, 1.0),
+                                      minHeight: 6,
+                                      backgroundColor: const Color(0xFF1E293B),
+                                      valueColor:
+                                          const AlwaysStoppedAnimation<Color>(
+                                        Color(0xFF38B2AC),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    summary,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: Color(0xFF94A3B8),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton(
+                            onPressed: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const AnalyseCvAiScreen(),
+                              ),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              backgroundColor: const Color(0xFF132A33),
+                              foregroundColor: const Color(0xFF2DD4BF),
+                              side: const BorderSide(color: Color(0xFF1F4E56)),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: const Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  'View Full Analysis',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                SizedBox(width: 6),
+                                Icon(Icons.chevron_right, size: 18),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 14),
+              InkWell(
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const AnalyseCvAiScreen(),
+                  ),
+                ),
+                borderRadius: BorderRadius.circular(18),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF2F4FF),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: const Color(0xFFDDE2FF),
+                      width: 1.5,
+                    ),
+                  ),
+                  child: const Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        Icons.auto_awesome,
+                        color: Color(0xFF0B1220),
+                        size: 24,
+                      ),
+                      SizedBox(height: 14),
+                      Text(
+                        'AI Analyze CV',
+                        style: TextStyle(
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF0B1220),
+                        ),
+                      ),
+                      SizedBox(height: 4),
+                      Text(
+                        'Get your CV strength score',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: Color(0xFF667085),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),
