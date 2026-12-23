@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+import '../cv_builder_screens/job_cv_improvement_screen.dart';
+import '../view/model/job_model.dart';
 
 import 'match_badge.dart';
 
@@ -188,19 +190,63 @@ class FreelanceScreen extends StatelessWidget {
                           MatchBadge(gig['matchScore'] as int?),
                         ],
                         const SizedBox(height: 12),
-                        SizedBox(
-                          width: double.infinity,
-                          child: OutlinedButton(
-                            onPressed: gig['applied'] == true ? null : () => onApply(gig),
-                            style: OutlinedButton.styleFrom(
-                              side: const BorderSide(color: Color(0xFF16B8A6)),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                onPressed: () {
+                                  final job = JobModel.fromMap({
+                                    ...gig,
+                                    'company': gig['client'] ?? 'Freelance Client',
+                                    'type': 'Freelance',
+                                    'requirements': skills,
+                                  });
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          JobCvImprovementScreen(job: job),
+                                    ),
+                                  );
+                                },
+                                icon: const Icon(Icons.auto_awesome,
+                                    size: 16, color: Color(0xFF5B6CFF)),
+                                label: const Text(
+                                  'Improve CV',
+                                  style: TextStyle(color: Color(0xFF5B6CFF)),
+                                ),
+                                style: OutlinedButton.styleFrom(
+                                  side: const BorderSide(
+                                      color: Color(0xFF5B6CFF)),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                ),
+                              ),
                             ),
-                            child: Text(
-                              gig['applied'] == true ? 'Applied' : 'Apply for Project',
-                              style: const TextStyle(color: Color(0xFF16B8A6)),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: OutlinedButton(
+                                onPressed: gig['applied'] == true
+                                    ? null
+                                    : () => onApply(gig),
+                                style: OutlinedButton.styleFrom(
+                                  side: const BorderSide(
+                                      color: Color(0xFF16B8A6)),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                ),
+                                child: Text(
+                                  gig['applied'] == true
+                                      ? 'Applied'
+                                      : 'Apply for Project',
+                                  style: const TextStyle(
+                                      color: Color(0xFF16B8A6)),
+                                ),
+                              ),
                             ),
-                          ),
+                          ],
                         ),
                       ],
                     ),
