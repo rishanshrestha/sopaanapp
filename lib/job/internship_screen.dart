@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+import '../cv_builder_screens/job_cv_improvement_screen.dart';
+import '../view/model/job_model.dart';
 
 import 'match_badge.dart';
 
@@ -163,6 +165,49 @@ class InternshipsScreen extends StatelessWidget {
                     }).toList(),
                   ),
                 ],
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  height: 46,
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      final job = JobModel(
+                        id: title.toLowerCase().replaceAll(' ', '_'),
+                        title: title,
+                        company: org,
+                        location: location,
+                        type: 'Internship',
+                        salaryText: stipend,
+                        requirements: cleanSkills,
+                        description: description.isNotEmpty
+                            ? description
+                            : requirements,
+                      );
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => JobCvImprovementScreen(job: job),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.auto_awesome,
+                        size: 18, color: Color(0xFF16B8A6)),
+                    label: const Text(
+                      'Improve CV for Internship',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF16B8A6),
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(color: Color(0xFF16B8A6)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
