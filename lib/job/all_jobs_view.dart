@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../view/model/job_filter_model.dart';
 import '../view/model/job_model.dart';
 import '../view/repo/job_repository.dart';
+import '../cv_builder_screens/job_cv_improvement_screen.dart';
 
 class AllJobsView extends StatelessWidget {
   final JobFilterModel filter;
@@ -315,30 +316,75 @@ class AllJobsView extends StatelessWidget {
                   ),
                   const SizedBox(height: 20),
                 ],
-                SizedBox(
-                  width: double.infinity,
-                  height: 48,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.pop(ctx);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('Application submitted for ${job.title}!'),
-                          backgroundColor: const Color(0xFF14B8A6),
+                Row(
+                  children: [
+                    Expanded(
+                      child: SizedBox(
+                        height: 48,
+                        child: OutlinedButton.icon(
+                          onPressed: () {
+                            Navigator.pop(ctx);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => JobCvImprovementScreen(job: job),
+                              ),
+                            );
+                          },
+                          icon: const Icon(
+                            Icons.auto_awesome,
+                            size: 18,
+                            color: Color(0xFF14B8A6),
+                          ),
+                          label: const Text(
+                            'Improve CV',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF14B8A6),
+                            ),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            side: const BorderSide(color: Color(0xFF14B8A6)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
                         ),
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0B1220),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    child: const Text(
-                      'Apply Now',
-                      style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: Colors.white),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: SizedBox(
+                        height: 48,
+                        child: ElevatedButton(
+                          onPressed: () {
+                            Navigator.pop(ctx);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('Application submitted for ${job.title}!'),
+                                backgroundColor: const Color(0xFF14B8A6),
+                              ),
+                            );
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF0B1220),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: const Text(
+                            'Apply Now',
+                            style: TextStyle(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
+                  ],
                 ),
               ],
             ),
