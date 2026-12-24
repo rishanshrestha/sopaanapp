@@ -974,6 +974,16 @@ async def user_detail_editor(request: Request, user_id: str):
         cv_missing = ", ".join(cv_analysis.get("missing_skills", [])) or "None"
         cv_section_html += f"<div class='mt-3 bg-slate-50 border border-slate-200 p-3 rounded-xl text-xs'><p class='font-bold text-teal-700'>CV AI Score: {cv_score}%</p><p class='mt-1'><strong>Matched:</strong> {cv_matched}</p><p class='mt-1 text-rose-600'><strong>Missing:</strong> {cv_missing}</p></div>"
 
+    cover_letter = user.get("coverLetter")
+    if isinstance(cover_letter, dict) and cover_letter.get("content"):
+        cl_title = cover_letter.get("jobTitle", "")
+        cl_company = cover_letter.get("company", "")
+        cl_tone = cover_letter.get("tone", "Professional")
+        cl_content = str(cover_letter.get("content", "")).replace("\n", "<br>")
+        cover_letter_html = f"<div class='bg-slate-50 border border-slate-200 p-3 rounded-xl text-xs'><p class='font-bold text-slate-800 mb-1'>{cl_title} · {cl_company} <span class='text-teal-600'>({cl_tone})</span></p><p class='text-slate-700 leading-relaxed'>{cl_content}</p></div>"
+    else:
+        cover_letter_html = "<p class='text-xs text-slate-400 italic'>No cover letter generated yet.</p>"
+
     conn_status = "Connected"
     conn_badge = "bg-teal-50 text-teal-700 border-teal-200"
     users = [user]
@@ -1093,6 +1103,11 @@ async def user_detail_editor(request: Request, user_id: str):
                 <div class="bg-white border border-slate-200 rounded-2xl p-5">
                     <h2 class="font-bold text-sm mb-3">Uploaded / Saved CV</h2>
                     {cv_section_html}
+                </div>
+
+                <div class="bg-white border border-slate-200 rounded-2xl p-5">
+                    <h2 class="font-bold text-sm mb-3">AI Cover Letter</h2>
+                    {cover_letter_html}
                 </div>
 
                 <div class="bg-white border border-slate-200 rounded-2xl p-5">
@@ -1457,6 +1472,40 @@ async def api_upload_cv(payload: Dict[str, Any]):
     analysis = analyze_uploaded_cv(update_payload["cv"], skills, projects, target_role)
     firebase_manager.save_user_profile(user_id, {"cvAnalysis": analysis})
     return {"status": "success", "cv": update_payload["cv"], "analysis": analysis}
+
+
+@app.post("/api/generate-cover-letter")
+async def api_generate_cover_letter(payload: Dict[str, Any]):
+    user_id = str(payload.get("user_id") or "").strip()
+    if not user_id:
+        raise HTTPException(status_code=400, detail="user_id is required")
+
+    from ml.cover_letter_ml import generate_cover_letter
+
+    full_name = str(payload.get("full_name") or "Candidate")
+    job_title = str(payload.get("job_title") or "")
+    company = str(payload.get("company") or "")
+    tone = str(payload.get("tone") or "Professional")
+    skills = [str(s).strip() for s in (payload.get("skills") or []) if str(s).strip()]
+    projects = [str(p).strip() for p in (payload.get("projects") or []) if str(p).strip()]
+
+    letter = generate_cover_letter(
+        full_name=full_name,
+        job_title=job_title,
+        company=company,
+        skills=skills,
+        projects=projects,
+        tone=tone,
+    )
+    firebase_manager.save_user_profile(user_id, {
+        "coverLetter": {
+            "jobTitle": job_title,
+            "company": company,
+            "tone": tone,
+            "content": letter,
+        }
+    })
+    return {"status": "success", "cover_letter": letter}
 
 @app.post("/api/match-jobs")
 async def match_jobs(payload: Dict[str, Any]):
