@@ -25,6 +25,7 @@ class CareerDocumentsScreen extends StatelessWidget {
           location: vm.cv.location,
           linkedin: vm.cv.linkedin,
           github: vm.cv.github,
+          professionalSummary: vm.cv.professionalSummary,
           skills: vm.cv.skills,
           educationItems: vm.cv.educationItems,
           projectItems: vm.cv.projectItems,

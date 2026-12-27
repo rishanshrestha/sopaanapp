@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../components/custom_bottom_nav_bar.dart';
+import 'professional_summary_screen.dart';
 
 /// "Build My CV" tile for the CV section (peach card with the hammer).
 /// It only draws the card; what happens on tap is up to the caller.
@@ -77,6 +78,7 @@ class BuildMyCvScreen extends StatefulWidget {
   final String location;
   final String linkedin;
   final String github;
+  final String professionalSummary;
 
   final List<String> skills;
   final List<String> educationItems;
@@ -100,6 +102,7 @@ class BuildMyCvScreen extends StatefulWidget {
     this.location = '',
     this.linkedin = '',
     this.github = '',
+    this.professionalSummary = '',
     this.skills = const [],
     this.educationItems = const [],
     this.projectItems = const [],
@@ -118,6 +121,7 @@ class BuildMyCvScreen extends StatefulWidget {
 class _BuildMyCvScreenState extends State<BuildMyCvScreen> {
   static const List<String> _tabs = [
     'Personal Info',
+    'Professional Summary',
     'Education',
     'Skills',
     'Projects',
@@ -127,11 +131,12 @@ class _BuildMyCvScreenState extends State<BuildMyCvScreen> {
 
   // Tab indexes
   static const int _personal = 0;
-  static const int _educationTab = 1;
-  static const int _skillsTab = 2;
-  static const int _projectsTab = 3;
-  static const int _experienceTab = 4;
-  static const int _certsTab = 5;
+  static const int _summaryTab = 1;
+  static const int _educationTab = 2;
+  static const int _skillsTab = 3;
+  static const int _projectsTab = 4;
+  static const int _experienceTab = 5;
+  static const int _certsTab = 6;
 
   /// Built-in tips shown by "AI Suggestions for This Section".
   static const Map<String, List<String>> _tips = {
@@ -213,6 +218,7 @@ class _BuildMyCvScreenState extends State<BuildMyCvScreen> {
   late final TextEditingController _location;
   late final TextEditingController _linkedin;
   late final TextEditingController _github;
+  late final TextEditingController _summary;
   late final TextEditingController _skills;
 
   // The other sections are lists of entries, one text box per entry
@@ -233,6 +239,7 @@ class _BuildMyCvScreenState extends State<BuildMyCvScreen> {
     _location = TextEditingController(text: widget.location);
     _linkedin = TextEditingController(text: widget.linkedin);
     _github = TextEditingController(text: widget.github);
+    _summary = TextEditingController(text: widget.professionalSummary);
     _skills = TextEditingController(text: widget.skills.join(', '));
 
     var edu = widget.educationItems;
@@ -253,7 +260,7 @@ class _BuildMyCvScreenState extends State<BuildMyCvScreen> {
   @override
   void dispose() {
     for (final c in [
-      _name, _email, _phone, _location, _linkedin, _github, _skills,
+      _name, _email, _phone, _location, _linkedin, _github, _summary, _skills,
     ]) {
       c.dispose();
     }
@@ -301,6 +308,7 @@ class _BuildMyCvScreenState extends State<BuildMyCvScreen> {
     'location': _t(_location),
     'linkedin': _t(_linkedin),
     'github': _t(_github),
+    'professionalSummary': _t(_summary),
     'skills': _skillList(),
     'educationItems': _lines(_education),
     'projectItems': _lines(_projects),
@@ -669,6 +677,50 @@ class _BuildMyCvScreenState extends State<BuildMyCvScreen> {
           _field('Location (City, Country)', _location),
           _field('LinkedIn URL', _linkedin, type: TextInputType.url),
           _field('GitHub URL', _github, type: TextInputType.url),
+        ];
+      case _summaryTab:
+        return [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: SizedBox(
+              width: double.infinity,
+              height: 50,
+              child: ElevatedButton.icon(
+                onPressed: () async {
+                  final updated = await Navigator.push<String>(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => ProfessionalSummaryScreen(
+                        initialSummary: _summary.text,
+                        fullName: _name.text,
+                        targetRole: 'Software Developer',
+                        skills: _skillList(),
+                        experienceItems: _lines(_experience),
+                        projectItems: _lines(_projects),
+                        educationItems: _lines(_education),
+                      ),
+                    ),
+                  );
+                  if (updated != null) {
+                    setState(() {
+                      _summary.text = updated;
+                    });
+                  }
+                },
+                icon: const Icon(Icons.auto_awesome, color: Colors.white, size: 20),
+                label: const Text(
+                  '✨ Generate / Edit Professional Summary with AI',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFF79009),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  elevation: 0,
+                ),
+              ),
+            ),
+          ),
+          _field('Professional Summary (edit or type here)', _summary, lines: 6),
         ];
       case _skillsTab:
         return [
