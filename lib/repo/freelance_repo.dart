@@ -5,8 +5,6 @@ import 'package:flutter/foundation.dart';
 import '../view/model/freelance_model.dart';
 
 class FreelanceRepo {
-  static const List<String> _visibleStatuses = ['Open', 'Published', 'Active'];
-
   bool get isLoggedIn => FirebaseAuth.instance.currentUser != null;
 
   Stream<List<FreelanceProject>> projectsStream() {
@@ -14,8 +12,8 @@ class FreelanceRepo {
         .collection('freelance_projects')
         .snapshots()
         .map((snap) => snap.docs
-        .map((d) => FreelanceProject.fromMap(d.id, d.data()))
-        .toList());
+            .map((d) => FreelanceProject.fromMap(d.id, d.data()))
+            .toList());
   }
 
   Future<List<String>> fetchUserSkills() async {

@@ -388,68 +388,6 @@ class _PersonalisedLearningScreenState
     );
   }
 
-  void _showPdfDialogLegacy(LearningCourse course) {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text('${course.title} — PDF'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'PDF Resource Link:',
-              style: TextStyle(fontSize: 12, color: Color(0xFF667085)),
-            ),
-            const SizedBox(height: 6),
-            SelectableText(
-              course.pdfUrl,
-              style: const TextStyle(
-                fontSize: 13,
-                color: Color(0xFF3B4FD6),
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          ElevatedButton(
-            onPressed: () async {
-              final uri = Uri.tryParse(course.pdfUrl);
-              if (uri != null &&
-                  await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-                if (ctx.mounted) Navigator.pop(ctx);
-              } else if (ctx.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Could not open PDF link')),
-                );
-              }
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF16B8A6),
-              foregroundColor: Colors.white,
-            ),
-            child: const Text('Open'),
-          ),
-          TextButton(
-            onPressed: () async {
-              await Clipboard.setData(ClipboardData(text: course.pdfUrl));
-              if (!ctx.mounted) return;
-              Navigator.pop(ctx);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('PDF link copied to clipboard')),
-              );
-            },
-            child: const Text('Copy Link'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Close'),
-          ),
-        ],
-      ),
-    );
-  }
 
   void _showQuizDialog(LearningCourse course) {
     final answers = <int, int>{};
