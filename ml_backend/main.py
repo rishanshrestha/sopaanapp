@@ -954,16 +954,25 @@ async def user_detail_editor(request: Request, user_id: str):
     recommendations = analysis.get("recommendations", [])
     recs_html = "".join([f"<li class='text-xs text-slate-700 mb-1'>&bull; {r}</li>" for r in recommendations]) or "<li class='text-xs text-slate-400 italic'>No recommendations.</li>"
 
-    cv_data = user.get("cv")
+    cv_data = user.get("cv") or user.get("lastCv")
     cv_url = user.get("cvUrl") or (cv_data.get("url") if isinstance(cv_data, dict) else "")
     cv_name = user.get("cvFileName") or (cv_data.get("fileName") if isinstance(cv_data, dict) else "Uploaded CV")
-    if cv_url:
+    if cv_url and cv_url.startswith("data:application/pdf;base64,"):
+        cv_section_html = f"<a href='/admin/user/{user_id}/cv-pdf' target='_blank' class='inline-flex items-center px-3 py-1.5 bg-teal-600 text-white text-xs font-bold rounded-lg hover:bg-teal-700'>Open {cv_name}</a>"
+    elif cv_url:
         cv_section_html = f"<a href='{cv_url}' target='_blank' class='inline-flex items-center px-3 py-1.5 bg-teal-600 text-white text-xs font-bold rounded-lg hover:bg-teal-700'>Open {cv_name}</a>"
     elif isinstance(cv_data, dict) and cv_data:
         cv_rows = "".join([f"<p class='text-xs text-slate-700 mb-1'><strong>{k}:</strong> {v}</p>" for k, v in cv_data.items()])
         cv_section_html = f"<div class='bg-slate-50 border border-slate-200 p-3 rounded-xl'>{cv_rows}</div>"
     else:
         cv_section_html = "<p class='text-xs text-slate-400 italic'>No CV uploaded yet.</p>"
+
+    cv_analysis = user.get("cvAnalysis")
+    if isinstance(cv_analysis, dict) and cv_analysis:
+        cv_score = cv_analysis.get("readiness_score", 0)
+        cv_matched = ", ".join(cv_analysis.get("matched_skills", [])) or "None"
+        cv_missing = ", ".join(cv_analysis.get("missing_skills", [])) or "None"
+        cv_section_html += f"<div class='mt-3 bg-slate-50 border border-slate-200 p-3 rounded-xl text-xs'><p class='font-bold text-teal-700'>CV AI Score: {cv_score}%</p><p class='mt-1'><strong>Matched:</strong> {cv_matched}</p><p class='mt-1 text-rose-600'><strong>Missing:</strong> {cv_missing}</p></div>"
 
     conn_status = "Connected"
     conn_badge = "bg-teal-50 text-teal-700 border-teal-200"
@@ -1400,6 +1409,23 @@ async def api_learning_plans():
     return {"status": "success", "learning_plans": plans}
 
 
+@app.get("/admin/user/{user_id}/cv-pdf")
+async def admin_user_cv_pdf(request: Request, user_id: str):
+    if not is_authenticated(request):
+        return RedirectResponse(url="/login", status_code=303)
+    user = firebase_manager.get_user_by_id(user_id) or {}
+    cv_data = user.get("cv") or user.get("lastCv")
+    cv_url = user.get("cvUrl") or (cv_data.get("url") if isinstance(cv_data, dict) else "")
+    if not cv_url:
+        raise HTTPException(status_code=404, detail="No CV found")
+    if cv_url.startswith("data:application/pdf;base64,"):
+        import base64
+        from fastapi.responses import Response
+        raw = base64.b64decode(cv_url.split(",", 1)[1])
+        return Response(content=raw, media_type="application/pdf")
+    return RedirectResponse(url=cv_url, status_code=302)
+
+
 @app.post("/api/upload-cv")
 async def api_upload_cv(payload: Dict[str, Any]):
     user_id = str(payload.get("user_id") or "").strip()
@@ -1429,6 +1455,7 @@ async def api_upload_cv(payload: Dict[str, Any]):
     firebase_manager.save_user_profile(user_id, update_payload)
     from ml.cv_upload_ml import analyze_uploaded_cv
     analysis = analyze_uploaded_cv(update_payload["cv"], skills, projects, target_role)
+    firebase_manager.save_user_profile(user_id, {"cvAnalysis": analysis})
     return {"status": "success", "cv": update_payload["cv"], "analysis": analysis}
 
 @app.post("/api/match-jobs")

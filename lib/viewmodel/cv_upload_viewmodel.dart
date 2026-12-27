@@ -1,4 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
+import 'package:open_filex/open_filex.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../model/cv_upload_model.dart';
 import '../repo/cv_upload_repository.dart';
@@ -25,4 +29,14 @@ class CvUploadViewModel extends ChangeNotifier {
       notifyListeners();
     }
   }
+}
+
+Future<void> openCvPdf(
+  List<int> pdfBytes,
+  String fileName,
+) async {
+  final directory = await getTemporaryDirectory();
+  final file = File('${directory.path}/$fileName');
+  await file.writeAsBytes(pdfBytes, flush: true);
+  await OpenFilex.open(file.path);
 }
