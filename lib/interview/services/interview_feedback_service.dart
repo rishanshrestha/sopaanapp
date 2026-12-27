@@ -18,6 +18,8 @@ class InterviewFeedbackService {
   static InterviewAnswerFeedback evaluateAnswer({
     required InterviewQuestion question,
     required String userAnswer,
+    int? previousScore,
+    int attemptNumber = 1,
   }) {
     final answerText = userAnswer.trim();
     final lowerAnswer = answerText.toLowerCase();
@@ -39,6 +41,8 @@ class InterviewFeedbackService {
           'Use the STAR method (Situation, Task, Action, Result) for clarity.'
         ],
         improvedSampleAnswer: _generateStarAnswer(question),
+        previousScore: previousScore,
+        attemptNumber: attemptNumber,
       );
     }
 
@@ -115,6 +119,10 @@ class InterviewFeedbackService {
       areasToImprove.add('Quantify your results (e.g. "improved performance by 25%").');
     }
 
+    if (previousScore != null && overall > previousScore) {
+      strengths.add('Great repeat practice! Your score boosted by +${overall - previousScore}%.');
+    }
+
     if (strengths.isEmpty) {
       strengths.add('Good effort answering under mock interview conditions.');
     }
@@ -132,6 +140,8 @@ class InterviewFeedbackService {
       strengths: strengths,
       areasToImprove: areasToImprove,
       improvedSampleAnswer: _generateStarAnswer(question),
+      previousScore: previousScore,
+      attemptNumber: attemptNumber,
     );
   }
 

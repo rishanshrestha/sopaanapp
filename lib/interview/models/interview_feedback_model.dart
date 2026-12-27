@@ -27,6 +27,8 @@ class InterviewAnswerFeedback {
   final List<String> strengths;
   final List<String> areasToImprove;
   final String improvedSampleAnswer;
+  final int? previousScore;
+  final int attemptNumber;
 
   const InterviewAnswerFeedback({
     required this.questionId,
@@ -41,7 +43,12 @@ class InterviewAnswerFeedback {
     required this.strengths,
     required this.areasToImprove,
     required this.improvedSampleAnswer,
+    this.previousScore,
+    this.attemptNumber = 1,
   });
+
+  int get scoreDelta =>
+      previousScore != null ? overallScore - previousScore! : 0;
 
   Map<String, dynamic> toMap() {
     return {
@@ -57,6 +64,8 @@ class InterviewAnswerFeedback {
       'strengths': strengths,
       'areasToImprove': areasToImprove,
       'improvedSampleAnswer': improvedSampleAnswer,
+      'previousScore': previousScore,
+      'attemptNumber': attemptNumber,
     };
   }
 
@@ -80,6 +89,8 @@ class InterviewAnswerFeedback {
               .toList() ??
           [],
       improvedSampleAnswer: map['improvedSampleAnswer']?.toString() ?? '',
+      previousScore: (map['previousScore'] as num?)?.toInt(),
+      attemptNumber: (map['attemptNumber'] as num?)?.toInt() ?? 1,
     );
   }
 }

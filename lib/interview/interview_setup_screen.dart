@@ -126,7 +126,7 @@ class _InterviewSetupScreenState extends State<InterviewSetupScreen> {
                   ),
                   const SizedBox(height: 14),
                   const Text(
-                    'Practice & Get Targeted AI Feedback',
+                    'Practice & Repeat Interviews',
                     style: TextStyle(
                       fontSize: 19,
                       fontWeight: FontWeight.w800,
@@ -255,9 +255,9 @@ class _InterviewSetupScreenState extends State<InterviewSetupScreen> {
             ),
             const SizedBox(height: 24),
 
-            // ── HISTORY SECTION ────────────────────────────────────
+            // ── HISTORY & REPEAT PRACTICE SECTION ──────────────────
             const Text(
-              'Past Performance Feedback',
+              'Past Practice & Repeat Retries',
               style: TextStyle(
                 fontSize: 15.5,
                 fontWeight: FontWeight.w700,
@@ -300,6 +300,8 @@ class _InterviewSetupScreenState extends State<InterviewSetupScreen> {
                             ? _teal
                             : const Color(0xFFF59E0B);
 
+                    final firstAns = sess.answers.isNotEmpty ? sess.answers.first : null;
+
                     return Container(
                       margin: const EdgeInsets.only(bottom: 10),
                       padding: const EdgeInsets.all(14),
@@ -308,52 +310,84 @@ class _InterviewSetupScreenState extends State<InterviewSetupScreen> {
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(color: const Color(0xFFE2E8F0)),
                       ),
-                      child: ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: Container(
-                          width: 46,
-                          height: 46,
-                          decoration: BoxDecoration(
-                            color: scoreColor.withOpacity(0.12),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Center(
-                            child: Text(
-                              '${sess.averageScore}%',
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w800,
-                                color: scoreColor,
+                      child: Column(
+                        children: [
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: Container(
+                              width: 46,
+                              height: 46,
+                              decoration: BoxDecoration(
+                                color: scoreColor.withOpacity(0.12),
+                                shape: BoxShape.circle,
                               ),
-                            ),
-                          ),
-                        ),
-                        title: Text(
-                          sess.targetRole,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: _ink,
-                          ),
-                        ),
-                        subtitle: Text(
-                          '${sess.answers.length} Q&A • ${sess.dateStr}',
-                          style: const TextStyle(fontSize: 12, color: _muted),
-                        ),
-                        trailing: const Icon(Icons.chevron_right_rounded, color: _muted),
-                        onTap: () {
-                          if (sess.answers.isNotEmpty) {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => InterviewFeedbackScreen(
-                                  feedback: sess.answers.first,
-                                  targetRole: sess.targetRole,
+                              child: Center(
+                                child: Text(
+                                  '${sess.averageScore}%',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w800,
+                                    color: scoreColor,
+                                  ),
                                 ),
                               ),
-                            );
-                          }
-                        },
+                            ),
+                            title: Text(
+                              sess.targetRole,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: _ink,
+                              ),
+                            ),
+                            subtitle: Text(
+                              '${sess.answers.length} Q&A • ${sess.dateStr}',
+                              style: const TextStyle(fontSize: 12, color: _muted),
+                            ),
+                            trailing: IconButton(
+                              icon: const Icon(Icons.replay_rounded, color: _teal),
+                              tooltip: 'Repeat Practice',
+                              onPressed: () {
+                                if (firstAns != null) {
+                                  final question = InterviewQuestion(
+                                    id: firstAns.questionId,
+                                    questionText: firstAns.questionText,
+                                    category: firstAns.category,
+                                    targetRole: sess.targetRole,
+                                    expectedKeyPoints: const ['STAR', 'Metrics'],
+                                  );
+
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => MockInterviewScreen(
+                                        targetRole: sess.targetRole,
+                                        category: firstAns.category,
+                                        initialQuestion: question,
+                                        previousAnswer: firstAns.userAnswer,
+                                        previousScore: firstAns.overallScore,
+                                        attemptNumber: firstAns.attemptNumber + 1,
+                                      ),
+                                    ),
+                                  );
+                                }
+                              },
+                            ),
+                            onTap: () {
+                              if (firstAns != null) {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => InterviewFeedbackScreen(
+                                      feedback: firstAns,
+                                      targetRole: sess.targetRole,
+                                    ),
+                                  ),
+                                );
+                              }
+                            },
+                          ),
+                        ],
                       ),
                     );
                   }).toList(),

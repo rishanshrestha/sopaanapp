@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'mock_interview_screen.dart';
 import 'models/interview_feedback_model.dart';
 import 'services/interview_feedback_service.dart';
 
@@ -146,6 +147,12 @@ class InterviewFeedbackScreen extends StatelessWidget {
             ),
             const SizedBox(height: 20),
 
+            // ── SCORE COMPARISON CARD (REPEAT PRACTICE BOOST) ────────
+            if (feedback.previousScore != null) ...[
+              _buildProgressComparisonCard(),
+              const SizedBox(height: 20),
+            ],
+
             // ── QUESTION & USER ANSWER RECAP ────────────────────────
             _buildRecapCard(),
             const SizedBox(height: 20),
@@ -186,44 +193,145 @@ class InterviewFeedbackScreen extends StatelessWidget {
             const SizedBox(height: 24),
 
             // ── ACTION BUTTONS ──────────────────────────────────────
-            SizedBox(
-              width: double.infinity,
-              height: 48,
-              child: ElevatedButton.icon(
-                onPressed: () async {
-                  final session = InterviewSessionFeedback(
-                    id: DateTime.now().millisecondsSinceEpoch.toString(),
-                    targetRole: targetRole,
-                    dateStr: 'Just now',
-                    averageScore: feedback.overallScore,
-                    answers: [feedback],
-                  );
-                  await InterviewFeedbackService.saveFeedbackSession(session);
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Interview feedback saved to profile history!'),
-                        backgroundColor: _teal,
+            Row(
+              children: [
+                Expanded(
+                  child: SizedBox(
+                    height: 48,
+                    child: ElevatedButton.icon(
+                      onPressed: () {
+                        final question = InterviewQuestion(
+                          id: feedback.questionId,
+                          questionText: feedback.questionText,
+                          category: feedback.category,
+                          targetRole: targetRole,
+                          expectedKeyPoints: const ['STAR', 'Metrics', 'Solution'],
+                        );
+
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => MockInterviewScreen(
+                              targetRole: targetRole,
+                              category: feedback.category,
+                              initialQuestion: question,
+                              previousAnswer: feedback.userAnswer,
+                              previousScore: feedback.overallScore,
+                              attemptNumber: feedback.attemptNumber + 1,
+                            ),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.replay_rounded, color: Colors.white, size: 20),
+                      label: const Text(
+                        'Repeat Practice 🔄',
+                        style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Colors.white),
                       ),
-                    );
-                    Navigator.pop(context);
-                  }
-                },
-                icon: const Icon(Icons.cloud_upload_rounded, color: Colors.white),
-                label: const Text(
-                  'Save Result & Finish',
-                  style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: Colors.white),
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: _ink,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: _teal,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-              ),
+                const SizedBox(width: 10),
+                SizedBox(
+                  height: 48,
+                  child: ElevatedButton.icon(
+                    onPressed: () async {
+                      final session = InterviewSessionFeedback(
+                        id: DateTime.now().millisecondsSinceEpoch.toString(),
+                        targetRole: targetRole,
+                        dateStr: 'Just now',
+                        averageScore: feedback.overallScore,
+                        answers: [feedback],
+                      );
+                      await InterviewFeedbackService.saveFeedbackSession(session);
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Interview feedback saved to profile history!'),
+                            backgroundColor: _teal,
+                          ),
+                        );
+                        Navigator.pop(context);
+                      }
+                    },
+                    icon: const Icon(Icons.cloud_upload_rounded, color: Colors.white, size: 18),
+                    label: const Text(
+                      'Save & Finish',
+                      style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Colors.white),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: _ink,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildProgressComparisonCard() {
+    final delta = feedback.scoreDelta;
+    final isImproved = delta >= 0;
+    final accentColor = isImproved ? _green : _amber;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: accentColor.withOpacity(0.08),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: accentColor.withOpacity(0.3)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: accentColor.withOpacity(0.2),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              isImproved ? Icons.trending_up_rounded : Icons.trending_down_rounded,
+              color: accentColor,
+              size: 24,
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  isImproved
+                      ? 'Repeat Attempt Progress: +$delta% Score Boost!'
+                      : 'Repeat Attempt: Score $delta%',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                    color: accentColor,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Attempt #${feedback.attemptNumber - 1} (${feedback.previousScore}%) ➔ Attempt #${feedback.attemptNumber} (${feedback.overallScore}%)',
+                  style: const TextStyle(fontSize: 12, color: _ink, fontWeight: FontWeight.w500),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -256,6 +364,24 @@ class InterviewFeedbackScreen extends StatelessWidget {
                   ),
                 ),
               ),
+              if (feedback.attemptNumber > 1) ...[
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEEF2FF),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    'Attempt #${feedback.attemptNumber}',
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: _indigo,
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
           const SizedBox(height: 8),

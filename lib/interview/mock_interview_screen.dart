@@ -6,11 +6,19 @@ import 'services/interview_feedback_service.dart';
 class MockInterviewScreen extends StatefulWidget {
   final String targetRole;
   final String category;
+  final InterviewQuestion? initialQuestion;
+  final String? previousAnswer;
+  final int? previousScore;
+  final int attemptNumber;
 
   const MockInterviewScreen({
     super.key,
     required this.targetRole,
     required this.category,
+    this.initialQuestion,
+    this.previousAnswer,
+    this.previousScore,
+    this.attemptNumber = 1,
   });
 
   @override
@@ -32,15 +40,23 @@ class _MockInterviewScreenState extends State<MockInterviewScreen> {
   @override
   void initState() {
     super.initState();
-    _questions = InterviewFeedbackService.questionBank.where((q) {
-      if (widget.category != 'All' && q.category != widget.category) {
-        return false;
-      }
-      return true;
-    }).toList();
+    if (widget.previousAnswer != null) {
+      _answerController.text = widget.previousAnswer!;
+    }
 
-    if (_questions.isEmpty) {
-      _questions = InterviewFeedbackService.questionBank;
+    if (widget.initialQuestion != null) {
+      _questions = [widget.initialQuestion!];
+    } else {
+      _questions = InterviewFeedbackService.questionBank.where((q) {
+        if (widget.category != 'All' && q.category != widget.category) {
+          return false;
+        }
+        return true;
+      }).toList();
+
+      if (_questions.isEmpty) {
+        _questions = InterviewFeedbackService.questionBank;
+      }
     }
   }
 
@@ -68,6 +84,8 @@ class _MockInterviewScreenState extends State<MockInterviewScreen> {
     final feedback = InterviewFeedbackService.evaluateAnswer(
       question: question,
       userAnswer: text,
+      previousScore: widget.previousScore,
+      attemptNumber: widget.attemptNumber,
     );
 
     setState(() => _isEvaluating = false);
@@ -97,6 +115,8 @@ class _MockInterviewScreenState extends State<MockInterviewScreen> {
         ? 0
         : _answerController.text.trim().split(RegExp(r'\s+')).length;
 
+    final isRepeatMode = widget.attemptNumber > 1 || widget.previousScore != null;
+
     return Scaffold(
       backgroundColor: _bg,
       appBar: AppBar(
@@ -108,7 +128,9 @@ class _MockInterviewScreenState extends State<MockInterviewScreen> {
           onPressed: () => Navigator.maybePop(context),
         ),
         title: Text(
-          'Mock Interview (${_questionIndex + 1}/${_questions.length})',
+          isRepeatMode
+              ? 'Repeat Practice (Attempt #${widget.attemptNumber})'
+              : 'Mock Interview (${_questionIndex + 1}/${_questions.length})',
           style: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w700,
@@ -121,6 +143,45 @@ class _MockInterviewScreenState extends State<MockInterviewScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // ── REPEAT PRACTICE BENCHMARK BANNER ─────────────────────
+            if (isRepeatMode) ...[
+              Container(
+                margin: const EdgeInsets.only(bottom: 16),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEEF2FF),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: const Color(0xFFC7D2FE)),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.replay_rounded, color: Color(0xFF4F46E5), size: 20),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Repeat Practice Mode • Previous Score: ${widget.previousScore ?? 70}%',
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF3730A3),
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          const Text(
+                            'Refine your answer applying the AI recommendations to boost your score.',
+                            style: TextStyle(fontSize: 11.5, color: Color(0xFF4338CA)),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+
             // ── QUESTION PROMPT CARD ──────────────────────────────
             Container(
               width: double.infinity,
@@ -158,11 +219,12 @@ class _MockInterviewScreenState extends State<MockInterviewScreen> {
                           ),
                         ),
                       ),
-                      TextButton.icon(
-                        onPressed: _nextQuestion,
-                        icon: const Icon(Icons.skip_next_rounded, size: 16, color: _teal),
-                        label: const Text('Next Question', style: TextStyle(fontSize: 12, color: _teal)),
-                      ),
+                      if (!isRepeatMode)
+                        TextButton.icon(
+                          onPressed: _nextQuestion,
+                          icon: const Icon(Icons.skip_next_rounded, size: 16, color: _teal),
+                          label: const Text('Next Question', style: TextStyle(fontSize: 12, color: _teal)),
+                        ),
                     ],
                   ),
                   const SizedBox(height: 12),
@@ -202,7 +264,7 @@ class _MockInterviewScreenState extends State<MockInterviewScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const Text(
-                  'Your Answer:',
+                  'Your Refined Answer:',
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
@@ -227,7 +289,7 @@ class _MockInterviewScreenState extends State<MockInterviewScreen> {
               style: const TextStyle(fontSize: 14, color: _ink, height: 1.4),
               decoration: InputDecoration(
                 hintText:
-                    'Type or dictate your answer here...\nTip: Use the STAR method (Situation, Task, Action, Result) to maximize your score.',
+                    'Refine your answer here...\nTip: Structure with Situation, Task, Action, Result (STAR method).',
                 hintStyle: const TextStyle(color: _muted, fontSize: 13),
                 filled: true,
                 fillColor: Colors.white,
@@ -265,7 +327,11 @@ class _MockInterviewScreenState extends State<MockInterviewScreen> {
                       )
                     : const Icon(Icons.auto_awesome, color: Colors.white, size: 20),
                 label: Text(
-                  _isEvaluating ? 'Evaluating with AI...' : 'Evaluate Answer with AI',
+                  _isEvaluating
+                      ? 'Evaluating Retried Answer...'
+                      : isRepeatMode
+                          ? 'Evaluate Repeat Attempt'
+                          : 'Evaluate Answer with AI',
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
