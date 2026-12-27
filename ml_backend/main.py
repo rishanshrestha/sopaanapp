@@ -984,6 +984,18 @@ async def user_detail_editor(request: Request, user_id: str):
     else:
         cover_letter_html = "<p class='text-xs text-slate-400 italic'>No cover letter generated yet.</p>"
 
+    cover_letter_html = cover_letter_html if "cover_letter_html" in locals() else ""
+
+    mock_interview = user.get("mockInterview")
+    if isinstance(mock_interview, dict) and mock_interview.get("evaluation"):
+        mi_eval = mock_interview.get("evaluation", {})
+        mi_role = mock_interview.get("targetRole", "")
+        mi_score = mi_eval.get("score", 0)
+        mi_feedback = mi_eval.get("feedback", "")
+        mock_interview_html = f"<div class='bg-slate-50 border border-slate-200 p-3 rounded-xl text-xs'><p class='font-bold text-teal-700'>{mi_role} — Score: {mi_score}%</p><p class='text-slate-700 mt-1'>{mi_feedback}</p></div>"
+    else:
+        mock_interview_html = "<p class='text-xs text-slate-400 italic'>No mock interview completed yet.</p>"
+
     conn_status = "Connected"
     conn_badge = "bg-teal-50 text-teal-700 border-teal-200"
     users = [user]
@@ -1103,6 +1115,11 @@ async def user_detail_editor(request: Request, user_id: str):
                 <div class="bg-white border border-slate-200 rounded-2xl p-5">
                     <h2 class="font-bold text-sm mb-3">Uploaded / Saved CV</h2>
                     {cv_section_html}
+                </div>
+
+                <div class="bg-white border border-slate-200 rounded-2xl p-5">
+                    <h2 class="font-bold text-sm mb-3">AI Mock Interview</h2>
+                    {mock_interview_html}
                 </div>
 
                 <div class="bg-white border border-slate-200 rounded-2xl p-5">
@@ -1506,6 +1523,38 @@ async def api_generate_cover_letter(payload: Dict[str, Any]):
         }
     })
     return {"status": "success", "cover_letter": letter}
+
+
+@app.post("/api/mock-interview/questions")
+async def api_mock_interview_questions(payload: Dict[str, Any]):
+    from ml.mock_interview_ml import generate_interview_questions
+
+    target_role = str(payload.get("target_role") or "Software Developer")
+    skills = [str(s).strip() for s in (payload.get("skills") or []) if str(s).strip()]
+    questions = generate_interview_questions(target_role, skills)
+    return {"status": "success", "questions": questions}
+
+
+@app.post("/api/mock-interview/evaluate")
+async def api_mock_interview_evaluate(payload: Dict[str, Any]):
+    user_id = str(payload.get("user_id") or "").strip()
+    if not user_id:
+        raise HTTPException(status_code=400, detail="user_id is required")
+
+    from ml.mock_interview_ml import evaluate_interview_answers
+
+    target_role = str(payload.get("target_role") or "Software Developer")
+    qa_list = payload.get("qa_list") if isinstance(payload.get("qa_list"), list) else []
+    result = evaluate_interview_answers(target_role, qa_list)
+
+    firebase_manager.save_user_profile(user_id, {
+        "mockInterview": {
+            "targetRole": target_role,
+            "qaList": qa_list,
+            "evaluation": result,
+        }
+    })
+    return {"status": "success", "evaluation": result}
 
 @app.post("/api/match-jobs")
 async def match_jobs(payload: Dict[str, Any]):

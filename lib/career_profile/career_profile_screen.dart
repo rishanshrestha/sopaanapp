@@ -496,13 +496,10 @@ class CareerProfileScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: _bg,
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: _ink),
-          onPressed: () => Navigator.maybePop(context),
-        ),
         title: const Text(
           'Career Profile',
           style: TextStyle(

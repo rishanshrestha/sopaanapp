@@ -2,6 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../components/custom_bottom_nav_bar.dart';
+import '../job/jobs_page.dart';
+import 'ai_mock_interview_screen.dart';
 import 'analyse_skills_screen.dart';
 import 'career_recommendations_screen.dart';
 import 'career_roadmap_screen.dart';
@@ -40,6 +42,7 @@ class _CareerIntelligenceScreenState extends State<CareerIntelligenceScreen> {
     return Scaffold(
       backgroundColor: _bg,
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         backgroundColor: _bg,
         elevation: 0,
         title: const Text(
@@ -472,7 +475,7 @@ class _CareerIntelligenceScreenState extends State<CareerIntelligenceScreen> {
           onTap: () => Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => const CareerRecommendationsScreen(),
+              builder: (_) => const JobsPage(),
             ),
           ),
         ),
@@ -483,10 +486,9 @@ class _CareerIntelligenceScreenState extends State<CareerIntelligenceScreen> {
           onTap: () => Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => CareerRoadmapScreen(
-                skills: skills,
-                projects: projects,
+              builder: (_) => AiMockInterviewScreen(
                 targetRole: targetRole,
+                skills: skills,
               ),
             ),
           ),

@@ -95,13 +95,9 @@ class _JobsPageState extends State<JobsPage> {
             children: [
               // ── APP BAR HEADER ─────────────────────────────────────
               Padding(
-                padding: const EdgeInsets.fromLTRB(8, 12, 20, 0),
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
                 child: Row(
                   children: [
-                    IconButton(
-                      icon: const Icon(Icons.arrow_back, color: Color(0xFF0B1220)),
-                      onPressed: () => Navigator.maybePop(context),
-                    ),
                     const Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
