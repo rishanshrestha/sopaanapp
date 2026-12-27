@@ -146,26 +146,7 @@ class _CvUploadScreenState extends State<CvUploadScreen> {
     );
   }
 
-  InputDecoration _dec(String label, String hint) {
-    return InputDecoration(
-      labelText: label,
-      hintText: hint,
-      filled: true,
-      fillColor: Colors.white,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(
-          color: Color(0xFFE5E7EB),
-        ),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(
-          color: Color(0xFFE5E7EB),
-        ),
-      ),
-    );
-  }
+
 
   @override
   Widget build(BuildContext context) {
