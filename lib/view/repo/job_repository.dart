@@ -223,4 +223,39 @@ class JobRepository {
       ..['createdAt'] = FieldValue.serverTimestamp();
     await docRef.set(data);
   }
+  Future<void> applyToJob(JobModel job) async {
+    final user = _auth.currentUser;
+    if (user == null) {
+      throw StateError('Please log in to apply for jobs.');
+    }
+
+    final userDoc = await _firestore.collection('users').doc(user.uid).get();
+    final userData = userDoc.data() ?? {};
+    final name = (userData['displayName'] ??
+        userData['fullName'] ??
+        user.displayName ??
+        user.email?.split('@').first ??
+        'Applicant')
+        .toString();
+    final rawSkills = userData['skills'];
+    final skills = rawSkills is List
+        ? rawSkills.map((e) => e.toString().trim()).where((s) => s.isNotEmpty).toList()
+        : <String>[];
+
+    await _firestore
+        .collection('job_applications')
+        .doc('${user.uid}_${job.id}')
+        .set({
+      'jobId': job.id,
+      'jobTitle': job.title,
+      'company': job.company,
+      'employerId': job.employerId,
+      'applicantId': user.uid,
+      'applicantName': name,
+      'applicantEmail': user.email ?? '',
+      'applicantSkills': skills,
+      'status': 'Submitted',
+      'appliedAt': DateTime.now().toIso8601String(),
+    });
+  }
 }
