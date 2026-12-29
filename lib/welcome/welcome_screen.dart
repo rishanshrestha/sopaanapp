@@ -1,13 +1,15 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import '../authentication/login.dart';
+import '../authentication/wrapper.dart';
 import '../components/primary_button.dart';
 import '../components/secondary_button.dart';
+import '../job/employer_company_profile_screen.dart';
 
 // Backward compatibility alias
 typedef Login = LoginScreen;
-
 
 // ============================================================
 // DESIGN TOKENS
@@ -65,7 +67,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     super.dispose();
   }
 
-  // Fade and slide entrance animation
   Widget _reveal({
     required double start,
     required Widget child,
@@ -102,20 +103,13 @@ class _WelcomeScreenState extends State<WelcomeScreen>
             const Positioned.fill(
               child: _Background(),
             ),
-
             SafeArea(
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    28,
-                    24,
-                    28,
-                    30,
-                  ),
+                  padding: const EdgeInsets.fromLTRB(28, 24, 28, 30),
                   child: Column(
                     children: [
-                      // TOP BRAND
                       _reveal(
                         start: 0.0,
                         child: const Align(
@@ -123,18 +117,12 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                           child: _BrandLockup(),
                         ),
                       ),
-
                       const SizedBox(height: 44),
-
-                      // MAIN ILLUSTRATION
                       _reveal(
                         start: 0.1,
                         child: _buildHeroIllustration(),
                       ),
-
                       const SizedBox(height: 38),
-
-                      // TITLE
                       _reveal(
                         start: 0.25,
                         child: const Text(
@@ -149,16 +137,13 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                           ),
                         ),
                       ),
-
                       const SizedBox(height: 16),
-
-                      // DESCRIPTION
                       _reveal(
                         start: 0.3,
                         child: const Text(
                           'Sopaan uses AI to understand your skills, '
-                          'discover opportunities and help you build '
-                          'the career you want.',
+                              'discover opportunities and help you build '
+                              'the career you want.',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 15,
@@ -167,10 +152,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                           ),
                         ),
                       ),
-
                       const SizedBox(height: 34),
-
-                      // BUTTONS
                       _reveal(
                         start: 0.4,
                         child: Column(
@@ -178,25 +160,48 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                             PrimaryButton(
                               label: 'Create an account',
                               onTap: () {
+                                Wrapper.employerMode = false;
                                 Get.to(() => const LoginScreen());
                               },
                             ),
-
                             const SizedBox(height: 14),
-
                             SecondaryButton(
                               label: 'I already have an account',
                               onTap: () {
+                                Wrapper.employerMode = false;
                                 Get.to(() => const Login());
                               },
+                            ),
+                            const SizedBox(height: 12),
+                            TextButton.icon(
+                              onPressed: () {
+                                Wrapper.employerMode = true;
+                                final user = FirebaseAuth.instance.currentUser;
+                                if (user != null && user.emailVerified) {
+                                  Get.to(() =>
+                                  const EmployerCompanyProfileScreen());
+                                } else {
+                                  Get.to(() => const LoginScreen());
+                                }
+                              },
+                              icon: const Icon(
+                                Icons.business_rounded,
+                                size: 18,
+                                color: _C.teal,
+                              ),
+                              label: const Text(
+                                'Continue as Employer / Company',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: _C.ink,
+                                ),
+                              ),
                             ),
                           ],
                         ),
                       ),
-
                       const SizedBox(height: 26),
-
-                      // FOOTER
                       _reveal(
                         start: 0.5,
                         child: const Row(
@@ -230,10 +235,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     );
   }
 
-  // ============================================================
-  // HERO ILLUSTRATION
-  // ============================================================
-
   Widget _buildHeroIllustration() {
     return SizedBox(
       height: 280,
@@ -241,7 +242,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
       child: Stack(
         alignment: Alignment.center,
         children: [
-          // Background glow
           Container(
             width: 260,
             height: 260,
@@ -256,8 +256,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               ),
             ),
           ),
-
-          // Soft ring
           Container(
             width: 232,
             height: 232,
@@ -269,8 +267,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               ),
             ),
           ),
-
-          // Main career card
           Container(
             width: 215,
             height: 180,
@@ -295,13 +291,9 @@ class _WelcomeScreenState extends State<WelcomeScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Card header
                 const Row(
                   children: [
-                    SopaanLogo(
-                      size: 35,
-                      radius: 11,
-                    ),
+                    SopaanLogo(size: 35, radius: 11),
                     SizedBox(width: 10),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -317,43 +309,26 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                         SizedBox(height: 2),
                         Text(
                           'Career insight',
-                          style: TextStyle(
-                            fontSize: 9,
-                            color: _C.faint,
-                          ),
+                          style: TextStyle(fontSize: 9, color: _C.faint),
                         ),
                       ],
                     ),
                   ],
                 ),
-
                 const SizedBox(height: 20),
-
-                // Career match label
                 const Text(
                   'Your career match',
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: _C.muted,
-                  ),
+                  style: TextStyle(fontSize: 10, color: _C.muted),
                 ),
-
                 const SizedBox(height: 7),
-
-                // Progress bar
                 Row(
                   children: [
                     Expanded(
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(100),
                         child: TweenAnimationBuilder<double>(
-                          tween: Tween(
-                            begin: 0,
-                            end: 0.87,
-                          ),
-                          duration: const Duration(
-                            milliseconds: 1200,
-                          ),
+                          tween: Tween(begin: 0, end: 0.87),
+                          duration: const Duration(milliseconds: 1200),
                           curve: Curves.easeOutCubic,
                           builder: (context, value, _) {
                             return LinearProgressIndicator(
@@ -361,9 +336,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                               minHeight: 8,
                               backgroundColor: _C.track,
                               valueColor:
-                                  const AlwaysStoppedAnimation<Color>(
-                                _C.teal,
-                              ),
+                              const AlwaysStoppedAnimation<Color>(_C.teal),
                             );
                           },
                         ),
@@ -380,10 +353,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                     ),
                   ],
                 ),
-
                 const SizedBox(height: 15),
-
-                // Tags
                 Row(
                   children: [
                     _miniTag('Skills', _C.teal),
@@ -396,8 +366,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               ],
             ),
           ),
-
-          // Floating AI badge
           Positioned(
             top: 22,
             right: 14,
@@ -407,8 +375,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               direction: 1,
             ),
           ),
-
-          // Floating career badge
           Positioned(
             bottom: 28,
             left: 8,
@@ -418,8 +384,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               direction: -1,
             ),
           ),
-
-          // Floating learning badge
           Positioned(
             bottom: 8,
             right: 30,
@@ -434,16 +398,9 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     );
   }
 
-  // ============================================================
-  // MINI TAG
-  // ============================================================
-
   Widget _miniTag(String text, Color color) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 8,
-        vertical: 5,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(7),
@@ -459,10 +416,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     );
   }
 
-  // ============================================================
-  // FLOATING BADGE
-  // ============================================================
-
   Widget _floatingBadge({
     required IconData icon,
     required Color color,
@@ -471,16 +424,9 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     return AnimatedBuilder(
       animation: _float,
       builder: (context, child) {
-        final t = Curves.easeInOut.transform(
-          _float.value,
-        );
-
+        final t = Curves.easeInOut.transform(_float.value);
         final dy = (t - 0.5) * 10 * direction;
-
-        return Transform.translate(
-          offset: Offset(0, dy),
-          child: child,
-        );
+        return Transform.translate(offset: Offset(0, dy), child: child);
       },
       child: Container(
         width: 52,
@@ -505,21 +451,13 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               color: color.withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
-            child: Icon(
-              icon,
-              color: color,
-              size: 19,
-            ),
+            child: Icon(icon, color: color, size: 19),
           ),
         ),
       ),
     );
   }
 }
-
-// ============================================================
-// SOPAAN LOGO - IMAGE ASSET
-// ============================================================
 
 class SopaanLogo extends StatelessWidget {
   final double size;
@@ -574,10 +512,6 @@ class SopaanLogo extends StatelessWidget {
   }
 }
 
-// ============================================================
-// BRAND LOCKUP
-// ============================================================
-
 class _BrandLockup extends StatelessWidget {
   const _BrandLockup();
 
@@ -586,10 +520,7 @@ class _BrandLockup extends StatelessWidget {
     return const Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SopaanLogo(
-          size: 42,
-          radius: 13,
-        ),
+        SopaanLogo(size: 42, radius: 13),
         SizedBox(width: 11),
         Text(
           'Sopaan',
@@ -605,10 +536,6 @@ class _BrandLockup extends StatelessWidget {
   }
 }
 
-// ============================================================
-// BACKGROUND
-// ============================================================
-
 class _Background extends StatelessWidget {
   const _Background();
 
@@ -619,10 +546,7 @@ class _Background extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [
-            _C.bgTop,
-            _C.bg,
-          ],
+          colors: [_C.bgTop, _C.bg],
         ),
       ),
       child: Stack(
@@ -649,18 +573,11 @@ class _Background extends StatelessWidget {
   }
 }
 
-// ============================================================
-// GLOW EFFECT
-// ============================================================
-
 class _Glow extends StatelessWidget {
   final Color color;
   final double size;
 
-  const _Glow({
-    required this.color,
-    required this.size,
-  });
+  const _Glow({required this.color, required this.size});
 
   @override
   Widget build(BuildContext context) {
@@ -671,10 +588,7 @@ class _Glow extends StatelessWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           gradient: RadialGradient(
-            colors: [
-              color,
-              color.withValues(alpha: 0),
-            ],
+            colors: [color, color.withValues(alpha: 0)],
           ),
         ),
       ),
