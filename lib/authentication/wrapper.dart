@@ -1,11 +1,14 @@
 import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuth, User;
 import 'package:flutter/material.dart';
 import '../home/homepage.dart';
+import '../job/employer_company_profile_screen.dart';
 import 'login.dart';
 import 'services/firestore_service.dart';
 import 'verify_email.dart';
 
 class Wrapper extends StatefulWidget {
+  static bool employerMode = false;
+
   const Wrapper({super.key});
 
   @override
@@ -13,8 +16,6 @@ class Wrapper extends StatefulWidget {
 }
 
 class _WrapperState extends State<Wrapper> {
-  /// Track the last synced UID so we only call syncCurrentUser once per login,
-  /// not on every stream rebuild (which happens frequently inside build).
   String? _syncedUid;
 
   void _syncIfNeeded(User user) {
@@ -41,15 +42,16 @@ class _WrapperState extends State<Wrapper> {
           final user = snapshot.data;
 
           if (user == null) {
-            _syncedUid = null; // reset on sign-out
+            _syncedUid = null;
             return const Login();
           }
 
-          // Sync to Firestore once per sign-in (not on every build).
           _syncIfNeeded(user);
 
           if (user.emailVerified) {
-            return const HomeScreen();
+            return Wrapper.employerMode
+                ? const EmployerCompanyProfileScreen()
+                : const HomeScreen();
           } else {
             return const VerifyEmail();
           }
