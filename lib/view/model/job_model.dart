@@ -13,6 +13,7 @@ class JobModel {
   final String description;
   final bool isSaved;
   final String postedDate;
+  final String employerId;
 
   const JobModel({
     required this.id,
@@ -29,6 +30,7 @@ class JobModel {
     this.description = '',
     this.isSaved = false,
     this.postedDate = 'Just now',
+    this.employerId = '',
   });
 
   factory JobModel.fromMap(Map<String, dynamic> map, {String? id, bool isSaved = false}) {
@@ -72,6 +74,7 @@ class JobModel {
       description: (map['description'] ?? '').toString(),
       isSaved: isSaved || (map['isSaved'] == true),
       postedDate: (map['postedDate'] ?? 'Recently').toString(),
+      employerId: (map['employerId'] ?? '').toString(),
     );
   }
 
@@ -91,6 +94,7 @@ class JobModel {
       'description': description,
       'isSaved': isSaved,
       'postedDate': postedDate,
+      'employerId': employerId,
     };
   }
 
