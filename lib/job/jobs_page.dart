@@ -7,7 +7,6 @@ import 'all_jobs_view.dart';
 import 'freelance_page.dart';
 import 'internship_page.dart';
 import 'widgets/job_filter_sheet.dart';
-import "employer_company_profile_screen.dart";
 
 class JobsPage extends StatefulWidget {
   const JobsPage({super.key, this.initialTab = 0});
@@ -120,23 +119,6 @@ class _JobsPageState extends State<JobsPage> {
                           style: TextStyle(fontSize: 13, color: Color(0xFF667085)),
                         ),
                       ],
-                    ),
-                    const Spacer(),
-                    TextButton.icon(
-                      onPressed: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const EmployerCompanyProfileScreen(),
-                        ),
-                      ),
-                      icon: const Icon(Icons.business_rounded, size: 18, color: Color(0xFF14B8A6)),
-                      label: const Text(
-                        'Employer',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF0B1220),
-                        ),
-                      ),
                     ),
                   ],
                 ),
