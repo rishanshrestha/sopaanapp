@@ -1,18 +1,24 @@
+import '../../repo/employer_repo_impl.dart';
 import '../../view/model/job_model.dart';
 import '../../view/model/user_model.dart';
 import '../../view/repo/job_repository.dart';
 import '../../view/repo/user_repository.dart';
+import '../wrapper.dart';
 
 /// Legacy facade: keeps existing calls working seamlessly
 /// while directing everything through the clean repositories.
 class FirestoreService {
   static final UserRepository _userRepo = UserRepository();
+  static final EmployerRepoImpl _employerRepo = EmployerRepoImpl();
   static final JobRepository _jobRepo = JobRepository();
 
-  static Future<void> syncCurrentUser({String? displayName}) {
+  static Future<void> syncCurrentUser({String? displayName, bool? isEmployer}) {
+    final employer = isEmployer ?? Wrapper.employerMode;
+    if (employer) {
+      return _employerRepo.syncEmployerUser(displayName: displayName);
+    }
     return _userRepo.syncCurrentUser(displayName: displayName);
   }
-
   static Stream<Map<String, dynamic>?> profileStream() {
     return _userRepo.streamCurrentUser().map((user) => user?.toMap());
   }
