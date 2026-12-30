@@ -42,7 +42,9 @@ class _C {
 // ============================================================
 
 class RegisterScreen extends StatefulWidget {
-  const RegisterScreen({super.key});
+  final bool isEmployer;
+
+  const RegisterScreen({super.key, this.isEmployer = false});
 
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
@@ -201,6 +203,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     try {
       debugPrint('REGISTER: Starting registration...');
+      Wrapper.employerMode = widget.isEmployer;
 
       final credential =
       await FirebaseAuth.instance.createUserWithEmailAndPassword(
@@ -214,7 +217,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
       await credential.user?.updateDisplayName(nameTrimmed);
 
       // Sync newly registered user to Firestore
-      await FirestoreService.syncCurrentUser(displayName: nameTrimmed);
+      await FirestoreService.syncCurrentUser(
+        displayName: nameTrimmed,
+        isEmployer: widget.isEmployer,
+      );
 
       debugPrint('REGISTER: Registration successful');
 
@@ -307,10 +313,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               ),
                             ),
                             const SizedBox(height: 10),
-                            const Text(
-                              'Start building your career with Sopaan.',
+                            Text(
+                              widget.isEmployer
+                                  ? 'Create an employer account to post jobs and hire talent.'
+                                  : 'Start building your career with Sopaan.',
                               textAlign: TextAlign.center,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 fontSize: 15,
                                 height: 1.5,
                                 color: _C.muted,
@@ -440,7 +448,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         TextButton(
                           onPressed: _loading
                               ? null
-                              : () => Get.to(() => const Login()),
+                              : () => Get.to(() => Login(isEmployer: widget.isEmployer)),
                           style: TextButton.styleFrom(
                             foregroundColor: _C.tealDeep,
                             padding: const EdgeInsets.symmetric(horizontal: 6),
