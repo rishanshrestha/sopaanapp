@@ -45,7 +45,9 @@ class _C {
 // ============================================================
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  final bool isEmployer;
+
+  const LoginScreen({super.key, this.isEmployer = false});
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -72,6 +74,12 @@ class _LoginScreenState extends State<LoginScreen>
     vsync: this,
     duration: const Duration(milliseconds: 900),
   )..forward();
+
+  @override
+  void initState() {
+    super.initState();
+    Wrapper.employerMode = widget.isEmployer;
+  }
 
   @override
   void dispose() {
@@ -174,12 +182,13 @@ class _LoginScreenState extends State<LoginScreen>
     setState(() => _loading = true);
 
     try {
+      Wrapper.employerMode = widget.isEmployer;
       await FirebaseAuth.instance.signInWithEmailAndPassword(
         email: _emailController.text.trim(),
         password: _passwordController.text.trim(),
       );
 
-      await FirestoreService.syncCurrentUser();
+      await FirestoreService.syncCurrentUser(isEmployer: widget.isEmployer);
 
       if (!mounted) return;
 
@@ -223,9 +232,10 @@ class _LoginScreenState extends State<LoginScreen>
         idToken: googleAuth.idToken,
       );
 
+      Wrapper.employerMode = widget.isEmployer;
       await FirebaseAuth.instance.signInWithCredential(credential);
 
-      await FirestoreService.syncCurrentUser();
+      await FirestoreService.syncCurrentUser(isEmployer: widget.isEmployer);
 
       if (!mounted) return;
 
@@ -386,6 +396,31 @@ class _LoginScreenState extends State<LoginScreen>
                 child: const SopaanLogo(size: 72, radius: 22),
               ),
               const SizedBox(height: 28),
+              if (widget.isEmployer) ...[
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF5B6CFF).withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(100),
+                    border: Border.all(
+                      color: const Color(0xFF5B6CFF).withValues(alpha: 0.25),
+                    ),
+                  ),
+                  child: const Text(
+                    'EMPLOYER PORTAL',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF5B6CFF),
+                      letterSpacing: 1.2,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
               const Text(
                 'Welcome back',
                 textAlign: TextAlign.center,
@@ -398,12 +433,14 @@ class _LoginScreenState extends State<LoginScreen>
                 ),
               ),
               const SizedBox(height: 10),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Text(
-                  'Sign in to pick up your career journey where you left it.',
+                  widget.isEmployer
+                      ? 'Sign in to manage your company profile and job postings.'
+                      : 'Sign in to pick up your career journey where you left it.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 15, height: 1.5, color: _C.muted),
+                  style: const TextStyle(fontSize: 15, height: 1.5, color: _C.muted),
                 ),
               ),
             ],
@@ -547,7 +584,7 @@ class _LoginScreenState extends State<LoginScreen>
                   onPressed: _loading
                       ? null
                       : () {
-                    Get.to(() => const Signup());
+                    Get.to(() => Signup(isEmployer: widget.isEmployer));
                   },
                   style: TextButton.styleFrom(
                     foregroundColor: _C.tealDeep,
