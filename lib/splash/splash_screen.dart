@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../onboarding/onboarding_screen.dart';
+import '../welcome/role_selection_screen.dart';
 
 // ============================================================================
 // DESIGN TOKENS
