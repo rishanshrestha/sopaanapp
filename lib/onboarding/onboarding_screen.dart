@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import '../welcome/welcome_screen.dart';
+import '../welcome/role_selection_screen.dart';
 
 // ============================================================
 // DESIGN TOKENS
@@ -131,7 +131,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (widget.onFinished != null) {
       widget.onFinished!();
     } else {
-      Get.off(() => const WelcomeScreen());
+      Get.off(() => const RoleSelectionScreen());
     }
   }
 
