@@ -1,4 +1,3 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -6,7 +5,6 @@ import '../authentication/login.dart';
 import '../authentication/wrapper.dart';
 import '../components/primary_button.dart';
 import '../components/secondary_button.dart';
-import '../job/employer_company_profile_screen.dart';
 
 // Backward compatibility alias
 typedef Login = LoginScreen;
@@ -171,32 +169,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                 Wrapper.employerMode = false;
                                 Get.to(() => const Login());
                               },
-                            ),
-                            const SizedBox(height: 12),
-                            TextButton.icon(
-                              onPressed: () {
-                                Wrapper.employerMode = true;
-                                final user = FirebaseAuth.instance.currentUser;
-                                if (user != null && user.emailVerified) {
-                                  Get.to(() =>
-                                  const EmployerCompanyProfileScreen());
-                                } else {
-                                  Get.to(() => const LoginScreen());
-                                }
-                              },
-                              icon: const Icon(
-                                Icons.business_rounded,
-                                size: 18,
-                                color: _C.teal,
-                              ),
-                              label: const Text(
-                                'Continue as Employer / Company',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700,
-                                  color: _C.ink,
-                                ),
-                              ),
                             ),
                           ],
                         ),
