@@ -2,8 +2,8 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../home/homepage.dart';
-import '../welcome/welcome_screen.dart';
+import '../welcome/role_selection_screen.dart';
+import 'wrapper.dart';
 
 class VerifyEmail extends StatefulWidget {
   const VerifyEmail({super.key});
@@ -26,7 +26,7 @@ class _VerifyEmailState extends State<VerifyEmail> {
     if (isEmailVerified) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
-          Get.offAll(() => const HomeScreen());
+          Get.offAll(() => const Wrapper());
         }
       });
     } else {
@@ -56,7 +56,7 @@ class _VerifyEmailState extends State<VerifyEmail> {
     if (verified) {
       timer?.cancel();
       setState(() => isEmailVerified = true);
-      Get.offAll(() => const HomeScreen());
+      Get.offAll(() => const Wrapper());
     } else {
       setState(() => isEmailVerified = false);
     }
@@ -127,7 +127,7 @@ class _VerifyEmailState extends State<VerifyEmail> {
               onPressed: () async {
                 timer?.cancel();
                 await FirebaseAuth.instance.signOut();
-                Get.offAll(() => const WelcomeScreen());
+                Get.offAll(() => const RoleSelectionScreen());
               },
               child: const Text(
                 'Cancel / Sign Out',
