@@ -46,7 +46,7 @@ class RoleSelectionScreen extends StatelessWidget {
                 bgTint: const Color(0xFFE8FAF7),
                 onTap: () {
                   Wrapper.employerMode = false;
-                  Get.off(() => const OnboardingScreen());
+                  Get.to(() => const LoginScreen(isEmployer: false));
                 },
               ),
               const SizedBox(height: 16),
@@ -59,12 +59,7 @@ class RoleSelectionScreen extends StatelessWidget {
                 bgTint: const Color(0xFFEEF0FF),
                 onTap: () {
                   Wrapper.employerMode = true;
-                  final user = FirebaseAuth.instance.currentUser;
-                  if (user != null && user.emailVerified) {
-                    Get.off(() => const EmployerCompanyProfileScreen());
-                  } else {
-                    Get.to(() => const LoginScreen());
-                  }
+                  Get.to(() => const LoginScreen(isEmployer: true));
                 },
               ),
             ],
