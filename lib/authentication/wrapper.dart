@@ -21,7 +21,7 @@ class _WrapperState extends State<Wrapper> {
   void _syncIfNeeded(User user) {
     if (_syncedUid != user.uid) {
       _syncedUid = user.uid;
-      FirestoreService.syncCurrentUser();
+      FirestoreService.syncCurrentUser(isEmployer: Wrapper.employerMode);
     }
   }
 
@@ -43,7 +43,7 @@ class _WrapperState extends State<Wrapper> {
 
           if (user == null) {
             _syncedUid = null;
-            return const Login();
+            return LoginScreen(isEmployer: Wrapper.employerMode);
           }
 
           _syncIfNeeded(user);
