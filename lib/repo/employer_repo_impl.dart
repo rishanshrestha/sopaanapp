@@ -22,6 +22,32 @@ class EmployerRepoImpl implements EmployerRepo {
   String? get _uid => _auth.currentUser?.uid;
 
   @override
+  Future<void> syncEmployerUser({String? displayName}) async {
+    final user = _auth.currentUser;
+    if (user == null) return;
+    final docRef = _firestore.collection('employer_users').doc(user.uid);
+    final snap = await docRef.get();
+    final isNew = !snap.exists;
+
+    final data = <String, dynamic>{
+      'uid': user.uid,
+      'email': user.email ?? '',
+      'displayName': (displayName != null && displayName.isNotEmpty)
+          ? displayName
+          : (user.displayName ?? ''),
+      'photoURL': user.photoURL ?? '',
+      'role': 'employer',
+      'lastSeen': FieldValue.serverTimestamp(),
+    };
+
+    if (isNew) {
+      data['createdAt'] = FieldValue.serverTimestamp();
+    }
+
+    await docRef.set(data, SetOptions(merge: true));
+  }
+
+  @override
   Future<EmployerCompanyModel?> loadCompanyProfile() async {
     final uid = _uid;
     if (uid == null) return null;
@@ -56,6 +82,9 @@ class EmployerRepoImpl implements EmployerRepo {
       website: profile.website,
       email: profile.email,
       description: profile.description,
+      logoUrl: profile.logoUrl,
+      establishedIn: profile.establishedIn,
+      certifications: profile.certifications,
     ).toMap();
 
     await _firestore
@@ -74,6 +103,8 @@ class EmployerRepoImpl implements EmployerRepo {
     required String salaryText,
     required List<String> requirements,
     required String description,
+    required DateTime validFrom,
+    required DateTime expiresAt,
   }) async {
     final uid = _uid;
     if (uid == null) {
@@ -87,61 +118,45 @@ class EmployerRepoImpl implements EmployerRepo {
     final pay =
     salaryText.trim().isNotEmpty ? salaryText.trim() : 'Competitive';
     final now = DateTime.now().toIso8601String();
-
-    if (type == 'Internship') {
-      await _firestore.collection('internships').add({
-        'employerId': uid,
-        'title': title.trim(),
-        'organization': companyName,
-        'company': companyName,
-        'location': loc,
-        'duration': experienceLevel,
-        'stipend': pay,
-        'skills': requirements,
-        'description': description.trim(),
-        'status': 'Published',
-        'createdAt': now,
-      });
-      return;
-    }
-
-    if (type == 'Freelance') {
-      await _firestore.collection('freelance_projects').add({
-        'employerId': uid,
-        'title': title.trim(),
-        'client': companyName,
-        'company': companyName,
-        'location': loc,
-        'duration': experienceLevel,
-        'budget': pay,
-        'skills': requirements,
-        'description': description.trim(),
-        'status': 'Published',
-        'createdAt': now,
-      });
-      return;
-    }
-
     final minSalMatch = RegExp(r'\d+').firstMatch(salaryText);
     final minSal =
     minSalMatch != null ? double.tryParse(minSalMatch.group(0)!) ?? 0.0 : 0.0;
 
-    await _firestore.collection('jobs').add({
+    final jobDoc = {
       'employerId': uid,
       'title': title.trim(),
       'company': companyName,
+      'organization': companyName,
+      'client': companyName,
       'location': loc,
       'type': type,
       'experienceLevel': experienceLevel,
+      'duration': experienceLevel,
       'salaryText': pay,
+      'stipend': pay,
+      'budget': pay,
       'minSalary': minSal,
       'maxSalary': minSal,
       'requirements': requirements,
+      'skills': requirements,
       'description': description.trim(),
+      'validFrom': validFrom.toIso8601String(),
+      'expiresAt': expiresAt.toIso8601String(),
       'postedDate': 'Just now',
-      'status': 'Active',
+      'status': type == 'Internship' || type == 'Freelance'
+          ? 'Published'
+          : 'Active',
       'createdAt': now,
-    });
+    };
+
+    // Always write to `jobs` (so it appears in Employer Posted Jobs & All Jobs),
+    // and also mirror to `internships` or `freelance_projects` when applicable.
+    await _firestore.collection('jobs').add(jobDoc);
+    if (type == 'Internship') {
+      await _firestore.collection('internships').add(jobDoc);
+    } else if (type == 'Freelance') {
+      await _firestore.collection('freelance_projects').add(jobDoc);
+    }
   }
 
   @override
@@ -168,13 +183,10 @@ class EmployerRepoImpl implements EmployerRepo {
   }
 
   @override
-  Stream<List<JobApplicantModel>> streamApplicants() {
-    final uid = _uid;
-    if (uid == null) return Stream.value(const []);
-
+  Stream<List<JobApplicantModel>> streamApplicantsForJob(String jobId) {
     return _firestore
         .collection('job_applications')
-        .where('employerId', isEqualTo: uid)
+        .where('jobId', isEqualTo: jobId)
         .snapshots()
         .map((snap) {
       final list = snap.docs
@@ -183,8 +195,15 @@ class EmployerRepoImpl implements EmployerRepo {
       list.sort((a, b) => b.appliedAt.compareTo(a.appliedAt));
       return list;
     }).handleError((e) {
-      debugPrint('EmployerRepoImpl.streamApplicants error: $e');
+      debugPrint('EmployerRepoImpl.streamApplicantsForJob error: $e');
       return <JobApplicantModel>[];
     });
+  }
+
+  @override
+  Future<Map<String, dynamic>?> fetchApplicantProfile(String applicantId) async {
+    if (applicantId.isEmpty) return null;
+    final doc = await _firestore.collection('users').doc(applicantId).get();
+    return doc.data();
   }
 }
