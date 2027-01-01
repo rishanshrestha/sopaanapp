@@ -2,8 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../components/custom_bottom_nav_bar.dart';
+import '../interview/interview_setup_screen.dart';
 import '../job/jobs_page.dart';
-import 'ai_mock_interview_screen.dart';
 import 'analyse_skills_screen.dart';
 import 'career_recommendations_screen.dart';
 import 'career_roadmap_screen.dart';
@@ -249,6 +249,70 @@ class _CareerIntelligenceScreenState extends State<CareerIntelligenceScreen> {
                           ),
                         ),
                       ),
+                      const SizedBox(height: 12),
+
+                      // Link to AI Mock Interview & Performance Feedback Coach
+                      InkWell(
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const InterviewSetupScreen(),
+                          ),
+                        ),
+                        borderRadius: BorderRadius.circular(18),
+                        child: Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF0FDF4),
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(color: const Color(0xFFBBF7D0)),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFDCFCE7),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: const Icon(
+                                  Icons.mic_external_on_rounded,
+                                  color: Color(0xFF16A34A),
+                                ),
+                              ),
+                              const SizedBox(width: 14),
+                              const Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'AI Mock Interview & Feedback',
+                                      style: TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w700,
+                                        color: Color(0xFF14532D),
+                                      ),
+                                    ),
+                                    SizedBox(height: 2),
+                                    Text(
+                                      'Practice questions & get targeted AI performance evaluation',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: Color(0xFF166534),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const Icon(
+                                Icons.arrow_forward_ios_rounded,
+                                size: 16,
+                                color: Color(0xFF16A34A),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                       const SizedBox(height: 16),
                       IntrinsicHeight(
                         child: Row(
@@ -486,10 +550,7 @@ class _CareerIntelligenceScreenState extends State<CareerIntelligenceScreen> {
           onTap: () => Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => AiMockInterviewScreen(
-                targetRole: targetRole,
-                skills: skills,
-              ),
+              builder: (_) => const InterviewSetupScreen(),
             ),
           ),
         ),

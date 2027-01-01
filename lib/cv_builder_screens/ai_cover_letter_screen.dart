@@ -21,7 +21,7 @@ class _AiCoverLetterScreenState extends State<AiCoverLetterScreen> {
 
   String _fullName = '';
   String _jobTitle = '';
-  String _company = '';
+  final String _company = '';
   String _location = '';
   List<String> _skills = const [];
   List<String> _projects = const [];

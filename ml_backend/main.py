@@ -988,7 +988,25 @@ async def user_detail_editor(request: Request, user_id: str):
     cover_letter_html = cover_letter_html if "cover_letter_html" in locals() else ""
 
     mock_interview = user.get("mockInterview")
-    if isinstance(mock_interview, dict) and mock_interview.get("evaluation"):
+    interview_sessions_html = ""
+    if firebase_manager.db is not None:
+        try:
+            sess_docs = firebase_manager.db.collection("users").document(user_id).collection("interview_sessions").stream()
+            for sd in sess_docs:
+                sdata = sd.to_dict() or {}
+                obs = sdata.get("video_observations") or sdata.get("observations") or {}
+                interview_sessions_html += (
+                    f"<div class='bg-slate-50 border border-slate-200 p-3 rounded-xl text-xs mb-2'>"
+                    f"<p class='font-bold text-teal-700'>{sdata.get('target_role', sdata.get('targetRole', 'Interview'))} — {sdata.get('overall_score', (sdata.get('finalReport') or {}).get('overall_score', 0))}%</p>"
+                    f"<p class='text-slate-600 mt-0.5'>Duration: {sdata.get('duration_seconds', sdata.get('durationSeconds', 0))}s · Face Visible: {obs.get('face_visible_pct', 0)}%</p>"
+                    f"</div>"
+                )
+        except Exception:
+            pass
+
+    if interview_sessions_html:
+        mock_interview_html = interview_sessions_html
+    elif isinstance(mock_interview, dict) and mock_interview.get("evaluation"):
         mi_eval = mock_interview.get("evaluation", {})
         mi_role = mock_interview.get("targetRole", "")
         mi_score = mi_eval.get("score", 0)
@@ -1704,6 +1722,278 @@ async def match_jobs(payload: Dict[str, Any]):
     opportunities = firebase_manager.get_opportunities(kind)
     matched = compute_job_matches(skills, opportunities, target_role)
     return {"status": "success", "kind": kind, "matches": matched}
+
+
+# ---------------------------------------------------------------------------
+# Live Video Interview + OpenCV Motion Detection Endpoints
+# ---------------------------------------------------------------------------
+
+@app.post("/api/interview/start")
+async def api_interview_start(payload: Dict[str, Any]):
+    from ml.live_interview_ml import start_interview_session
+
+    user_id = str(payload.get("user_id") or "guest")
+    target_role = str(payload.get("target_role") or "Software Developer")
+    category = str(payload.get("category") or "All")
+    skills = [str(s).strip() for s in (payload.get("skills") or []) if str(s).strip()]
+    result = start_interview_session(user_id, target_role, category, skills)
+    return {"status": "success", **result}
+
+
+@app.post("/api/interview/analyze-frame")
+async def api_interview_analyze_frame(payload: Dict[str, Any]):
+    from ml.live_interview_ml import analyze_video_frame
+
+    session_id = str(payload.get("session_id") or "")
+    image_b64 = str(payload.get("image_base64") or "")
+    obs = analyze_video_frame(session_id, image_b64)
+    return {"status": "success", **obs}
+
+
+@app.post("/api/interview/voice-transcription")
+async def api_interview_voice_transcription(payload: Dict[str, Any]):
+    transcript = str(payload.get("transcript") or "").strip()
+    return {"status": "success", "transcript": transcript}
+
+
+@app.post("/api/interview/answer-analysis")
+async def api_interview_answer_analysis(payload: Dict[str, Any]):
+    from ml.live_interview_ml import evaluate_answer_ai
+
+    session_id = str(payload.get("session_id") or "")
+    question = payload.get("question") if isinstance(payload.get("question"), dict) else {}
+    answer_text = str(payload.get("answer_text") or "")
+    analysis = evaluate_answer_ai(session_id, question, answer_text)
+    return {"status": "success", "analysis": analysis}
+
+
+@app.post("/api/interview/next-question")
+async def api_interview_next_question(payload: Dict[str, Any]):
+    from ml.live_interview_ml import generate_dynamic_question, get_session
+
+    session_id = str(payload.get("session_id") or "")
+    session = get_session(session_id)
+    target_role = str(payload.get("target_role") or (session["target_role"] if session else "Software Developer"))
+    category = str(payload.get("category") or (session["category"] if session else "All"))
+    difficulty = str(payload.get("difficulty") or (session["difficulty"] if session else "medium"))
+    asked = [str(q) for q in (payload.get("asked_questions") or [])]
+    last_answer = str(payload.get("last_answer") or "")
+    last_score = payload.get("last_score")
+    skills = [str(s) for s in (payload.get("skills") or (session["skills"] if session else []))]
+
+    q = generate_dynamic_question(
+        target_role=target_role,
+        category=category,
+        difficulty=difficulty,
+        asked_questions=asked,
+        last_answer=last_answer,
+        last_score=int(last_score) if last_score is not None else None,
+        skills=skills,
+    )
+    if session is not None:
+        session["questions"].append(q)
+        session["difficulty"] = q.get("difficulty", difficulty)
+    return {"status": "success", "question": q}
+
+
+@app.post("/api/interview/end")
+async def api_interview_end(payload: Dict[str, Any]):
+    from ml.live_interview_ml import finalize_interview_session, get_session
+
+    session_id = str(payload.get("session_id") or "")
+    report = finalize_interview_session(session_id)
+    session = get_session(session_id)
+    user_id = str(payload.get("user_id") or (session["user_id"] if session else ""))
+
+    if user_id and firebase_manager.db is not None and "error" not in report:
+        try:
+            from firebase_admin import firestore as fb_firestore
+            firebase_manager.db.collection("users").document(user_id).collection("interview_sessions").document(session_id).set({
+                **report,
+                "createdAt": fb_firestore.SERVER_TIMESTAMP,
+            })
+            firebase_manager.save_user_profile(user_id, {
+                "mockInterview": {
+                    "targetRole": report.get("target_role", ""),
+                    "evaluation": {
+                        "score": report.get("overall_score", 0),
+                        "feedback": f"Live Video Interview ({report.get('category', 'All')}) — {report.get('overall_score', 0)}%",
+                    },
+                }
+            })
+        except Exception as e:
+            print(f"[Firebase] Error saving interview session: {e}")
+
+    return {"status": "success", "report": report}
+
+
+@app.get("/api/interview/report/{session_id}")
+async def api_interview_report(session_id: str):
+    from ml.live_interview_ml import get_session
+
+    session = get_session(session_id)
+    if not session or not session.get("report"):
+        raise HTTPException(status_code=404, detail="Interview report not found")
+    return {"status": "success", "report": session["report"]}
+
+
+# ---------------------------------------------------------------------------
+# Admin Panel: Manage & Edit Interview Questions (Firebase: interview_questions)
+# ---------------------------------------------------------------------------
+
+@app.get("/api/interview-questions")
+async def api_interview_questions():
+    questions = firebase_manager.get_opportunities("interview_questions")
+    return {"status": "success", "questions": questions}
+
+
+@app.get("/admin/interview-questions", response_class=HTMLResponse)
+async def admin_interview_questions_page(request: Request):
+    if not is_authenticated(request):
+        return RedirectResponse(url="/login", status_code=303)
+
+    questions = firebase_manager.get_opportunities("interview_questions")
+    rows_html = ""
+    if not questions:
+        rows_html = "<tr><td colspan='4' class='px-6 py-8 text-center text-sm text-slate-400'>No custom interview questions yet. Add one above.</td></tr>"
+    else:
+        for q in questions:
+            qid = q.get("id", "")
+            q_text = str(q.get("question_text", "")).replace("'", "&#39;")
+            q_cat = q.get("category", "Technical")
+            q_role = q.get("target_role", "General")
+            q_keys = ", ".join(q.get("expected_key_points", []))
+            rows_html += f"""
+            <tr class='border-t border-slate-100'>
+                <td class='px-4 py-3 text-sm text-slate-900 font-medium'>{q_text}</td>
+                <td class='px-4 py-3 text-xs text-slate-600'>{q_cat}</td>
+                <td class='px-4 py-3 text-xs text-slate-600'>{q_role}</td>
+                <td class='px-4 py-3 text-right'>
+                    <details class='inline-block text-left mr-2'>
+                        <summary class='cursor-pointer text-xs font-bold text-teal-600 hover:underline'>Edit</summary>
+                        <form method='post' action='/admin/interview-questions/update' class='mt-2 p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2 w-72'>
+                            <input type='hidden' name='item_id' value='{qid}' />
+                            <textarea name='question_text' rows='2' required class='w-full border border-slate-200 rounded-lg px-2 py-1 text-xs'>{q_text}</textarea>
+                            <input type='text' name='category' value='{q_cat}' class='w-full border border-slate-200 rounded-lg px-2 py-1 text-xs' />
+                            <input type='text' name='target_role' value='{q_role}' class='w-full border border-slate-200 rounded-lg px-2 py-1 text-xs' />
+                            <input type='text' name='key_points_csv' value='{q_keys}' placeholder='Key points (comma-separated)' class='w-full border border-slate-200 rounded-lg px-2 py-1 text-xs' />
+                            <button type='submit' class='bg-teal-600 text-white text-xs font-bold px-3 py-1 rounded-lg'>Save Changes</button>
+                        </form>
+                    </details>
+                    <form method='post' action='/admin/interview-questions/delete' class='inline'>
+                        <input type='hidden' name='item_id' value='{qid}' />
+                        <button type='submit' class='text-xs font-bold text-red-500 hover:text-red-700'>Delete</button>
+                    </form>
+                </td>
+            </tr>"""
+
+    html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interview Questions — Sopaan Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+    <div class="max-w-5xl mx-auto px-6 py-8">
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <a href="/" class="text-sm font-semibold text-teal-600 hover:underline">&larr; Back to Dashboard</a>
+                <h1 class="text-2xl font-bold mt-1">Interview Questions ({len(questions)})</h1>
+                <p class="text-sm text-slate-500">Add, edit, or delete mock interview questions synced with Firebase.</p>
+            </div>
+            <a href="/admin/jobs" class="px-4 py-2 bg-slate-900 text-white text-xs font-bold rounded-xl hover:bg-teal-600 transition">Jobs &amp; Learning Plans</a>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 mb-6">
+            <h2 class="font-bold text-sm mb-3">Add Interview Question</h2>
+            <form method="post" action="/admin/interview-questions/add" class="space-y-3 text-xs">
+                <textarea name="question_text" rows="2" placeholder="Enter interview question..." required class="w-full border border-slate-200 rounded-lg px-3 py-2"></textarea>
+                <div class="grid grid-cols-3 gap-3">
+                    <select name="category" class="border border-slate-200 rounded-lg px-3 py-2">
+                        <option value="Technical">Technical</option>
+                        <option value="Behavioral">Behavioral</option>
+                        <option value="System Design">System Design</option>
+                        <option value="HR">HR</option>
+                    </select>
+                    <input type="text" name="target_role" placeholder="Target Role (e.g. Flutter Developer)" class="border border-slate-200 rounded-lg px-3 py-2" />
+                    <input type="text" name="key_points_csv" placeholder="Key points (comma-separated)" class="border border-slate-200 rounded-lg px-3 py-2" />
+                </div>
+                <button type="submit" class="bg-teal-600 hover:bg-teal-700 text-white font-bold px-4 py-2 rounded-lg">Add Question</button>
+            </form>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+            <table class="w-full text-left">
+                <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+                    <tr>
+                        <th class="px-4 py-3">Question</th>
+                        <th class="px-4 py-3">Category</th>
+                        <th class="px-4 py-3">Target Role</th>
+                        <th class="px-4 py-3 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>{rows_html}</tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>"""
+    return HTMLResponse(content=html)
+
+
+@app.post("/admin/interview-questions/add")
+async def admin_interview_questions_add(
+    request: Request,
+    question_text: str = Form(...),
+    category: str = Form("Technical"),
+    target_role: str = Form("General"),
+    key_points_csv: str = Form(""),
+):
+    if not is_authenticated(request):
+        return RedirectResponse(url="/login", status_code=303)
+    keys = [k.strip() for k in key_points_csv.split(",") if k.strip()]
+    firebase_manager.add_opportunity("interview_questions", {
+        "question_text": question_text.strip(),
+        "category": category.strip(),
+        "target_role": target_role.strip() or "General",
+        "expected_key_points": keys,
+    })
+    return RedirectResponse(url="/admin/interview-questions", status_code=303)
+
+
+@app.post("/admin/interview-questions/update")
+async def admin_interview_questions_update(
+    request: Request,
+    item_id: str = Form(...),
+    question_text: str = Form(...),
+    category: str = Form("Technical"),
+    target_role: str = Form("General"),
+    key_points_csv: str = Form(""),
+):
+    if not is_authenticated(request):
+        return RedirectResponse(url="/login", status_code=303)
+    keys = [k.strip() for k in key_points_csv.split(",") if k.strip()]
+    firebase_manager.add_opportunity("interview_questions", {
+        "id": item_id.strip(),
+        "question_text": question_text.strip(),
+        "category": category.strip(),
+        "target_role": target_role.strip() or "General",
+        "expected_key_points": keys,
+    })
+    return RedirectResponse(url="/admin/interview-questions", status_code=303)
+
+
+@app.post("/admin/interview-questions/delete")
+async def admin_interview_questions_delete(
+    request: Request,
+    item_id: str = Form(...),
+):
+    if not is_authenticated(request):
+        return RedirectResponse(url="/login", status_code=303)
+    firebase_manager.delete_opportunity("interview_questions", item_id)
+    return RedirectResponse(url="/admin/interview-questions", status_code=303)
 
 if __name__ == "__main__":
     import uvicorn

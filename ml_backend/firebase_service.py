@@ -136,6 +136,8 @@ class FirebaseManager:
             return "internships"
         if kind in ("learning", "learning_plan", "learning_plans"):
             return "learning_plans"
+        if kind in ("interview_question", "interview_questions"):
+            return "interview_questions"
         return "freelance_projects"
 
     def get_opportunities(self, kind: str) -> List[Dict[str, Any]]:

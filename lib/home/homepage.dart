@@ -7,6 +7,7 @@ import '../career_profile/career_profile_screen.dart';
 import '../components/custom_bottom_nav_bar.dart';
 import '../components/skill_section.dart';
 import '../cv_builder_screens/career_documents_screen.dart';
+import '../interview/interview_setup_screen.dart';
 import '../job/jobs_page.dart';
 import '../settings/settings.dart';
 
@@ -104,6 +105,13 @@ class _HomepageState extends State<Homepage> {
         Navigator.push(
           context,
           MaterialPageRoute(builder: (_) => const JobsPage(initialTab: 1)),
+        );
+        return;
+      case 'interview':
+      case 'interview-setup':
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const InterviewSetupScreen()),
         );
         return;
       default:
