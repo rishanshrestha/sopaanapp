@@ -7,6 +7,7 @@ import '../components/custom_bottom_nav_bar.dart';
 import '../viewmodel/build_my_cv_viewmodel.dart';
 import 'build_my_cv_screen.dart';
 import 'ai_cover_letter_screen.dart';
+import 'ai_summary_screen.dart';
 import 'analyse_cv_ai_screen.dart';
 import 'convert_to_cv.dart';
 import 'cv_upload_screen.dart';
@@ -30,6 +31,7 @@ class CareerDocumentsScreen extends StatelessWidget {
           location: vm.cv.location,
           linkedin: vm.cv.linkedin,
           github: vm.cv.github,
+          professionalSummary: vm.cv.professionalSummary,
           skills: vm.cv.skills,
           educationItems: vm.cv.educationItems,
           projectItems: vm.cv.projectItems,
@@ -420,6 +422,55 @@ class CareerDocumentsScreen extends StatelessWidget {
                       SizedBox(height: 4),
                       Text(
                         'Tailored to a specific job',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: Color(0xFF667085),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              InkWell(
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const AiSummaryScreen(),
+                  ),
+                ),
+                borderRadius: BorderRadius.circular(18),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFECFBF6),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: const Color(0xFFC8EDE2),
+                      width: 1.5,
+                    ),
+                  ),
+                  child: const Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        Icons.summarize_outlined,
+                        color: Color(0xFF0D7A6A),
+                        size: 24,
+                      ),
+                      SizedBox(height: 14),
+                      Text(
+                        'AI Professional Summary',
+                        style: TextStyle(
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF0B1220),
+                        ),
+                      ),
+                      SizedBox(height: 4),
+                      Text(
+                        'Generate a tailored summary for your CV',
                         style: TextStyle(
                           fontSize: 13,
                           color: Color(0xFF667085),

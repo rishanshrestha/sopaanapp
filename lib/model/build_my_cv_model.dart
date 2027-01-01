@@ -6,6 +6,7 @@ class CvBuilderModel {
   final String linkedin;
   final String github;
   final String targetRole;
+  final String professionalSummary;
   final List<String> skills;
   final List<String> educationItems;
   final List<String> projectItems;
@@ -20,6 +21,7 @@ class CvBuilderModel {
     this.linkedin = '',
     this.github = '',
     this.targetRole = '',
+    this.professionalSummary = '',
     this.skills = const [],
     this.educationItems = const [],
     this.projectItems = const [],
@@ -68,6 +70,7 @@ class CvBuilderModel {
       linkedin: pickStr(['linkedin']),
       github: pickStr(['github']),
       targetRole: pickStr(['targetRole', 'careerRole', 'role']),
+      professionalSummary: pickStr(['professionalSummary', 'summary', 'profileSummary']),
       skills: parseList(map['skillList'] ?? map['skills'], sep: RegExp(r'[,\n]')),
       educationItems: education,
       projectItems: parseList(map['projectItems'] ?? map['projects']),
@@ -87,6 +90,7 @@ class CvBuilderModel {
       'linkedin': linkedin,
       'github': github,
       'targetRole': targetRole,
+      'professionalSummary': professionalSummary,
       'skills': skills,
       'educationItems': educationItems,
       'projectItems': projectItems,
@@ -107,6 +111,7 @@ class CvBuilderModel {
       'linkedin': linkedin,
       'github': github,
       'targetRole': targetRole,
+      'professionalSummary': professionalSummary,
       'skillList': skills,
       'educationItems': educationItems,
       'projectItems': projectItems,
@@ -134,6 +139,7 @@ class CvBuilderModel {
     String? linkedin,
     String? github,
     String? targetRole,
+    String? professionalSummary,
     List<String>? skills,
     List<String>? educationItems,
     List<String>? projectItems,
@@ -148,6 +154,7 @@ class CvBuilderModel {
       linkedin: linkedin ?? this.linkedin,
       github: github ?? this.github,
       targetRole: targetRole ?? this.targetRole,
+      professionalSummary: professionalSummary ?? this.professionalSummary,
       skills: skills ?? this.skills,
       educationItems: educationItems ?? this.educationItems,
       projectItems: projectItems ?? this.projectItems,
@@ -174,6 +181,12 @@ class CvBuilderModel {
       if (github.isNotEmpty) 'GitHub: $github',
     ].join(' | ');
     if (links.isNotEmpty) buf.writeln(links);
+
+    if (professionalSummary.isNotEmpty) {
+      buf.writeln('\nPROFESSIONAL SUMMARY');
+      buf.writeln('--------------------');
+      buf.writeln(professionalSummary);
+    }
 
     void writeSection(String title, List<String> items) {
       if (items.isEmpty) return;

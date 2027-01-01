@@ -888,11 +888,12 @@ async def user_detail_editor(request: Request, user_id: str):
     target_role = user.get("targetRole") or user.get("role", "")
     bio = user.get("bio", "")
 
-    education = user.get("educationItems") or user.get("education") or []
-    experience = user.get("experience", [])
-    certifications = user.get("certifications", [])
-    skills = user.get("skills", [])
-    projects = user.get("projects", [])
+    last_cv = user.get("lastCv") if isinstance(user.get("lastCv"), dict) else {}
+    education = user.get("educationItems") or user.get("education") or last_cv.get("educationItems") or []
+    experience = user.get("experience") or last_cv.get("experienceItems") or []
+    certifications = user.get("certifications") or last_cv.get("certificationItems") or []
+    skills = user.get("skills") or last_cv.get("skills") or []
+    projects = user.get("projects") or last_cv.get("projectItems") or []
 
     # ML Analysis
     analysis = analyzer.analyze(projects, skills, target_role)
@@ -995,6 +996,31 @@ async def user_detail_editor(request: Request, user_id: str):
         mock_interview_html = f"<div class='bg-slate-50 border border-slate-200 p-3 rounded-xl text-xs'><p class='font-bold text-teal-700'>{mi_role} — Score: {mi_score}%</p><p class='text-slate-700 mt-1'>{mi_feedback}</p></div>"
     else:
         mock_interview_html = "<p class='text-xs text-slate-400 italic'>No mock interview completed yet.</p>"
+
+    prof_summary = user.get("professionalSummary") or (
+        cv_data.get("summary", "") if isinstance(cv_data, dict) else ""
+    )
+    prof_summary_html = (
+        f"<p class='text-xs text-slate-700 leading-relaxed bg-slate-50 border border-slate-200 p-3 rounded-xl'>{prof_summary}</p>"
+        if prof_summary
+        else "<p class='text-xs text-slate-400 italic'>No AI summary generated yet.</p>"
+    )
+
+    applications_html = "<p class='text-xs text-slate-400 italic'>No applications submitted yet.</p>"
+    if firebase_manager.db is not None:
+        try:
+            app_docs = firebase_manager.db.collection("freelance_applications").where("userId", "==", user_id).stream()
+            app_items = [d.to_dict() or {} for d in app_docs]
+            if app_items:
+                applications_html = "".join([
+                    f"<div class='bg-slate-50 border border-slate-200 p-3 rounded-xl mb-2 text-xs'>"
+                    f"<p class='font-bold text-slate-800'>{a.get('projectTitle', a.get('title', 'Application'))}</p>"
+                    f"<p class='text-slate-600 mt-0.5'>Status: <span class='font-semibold text-teal-600'>{a.get('status', 'Submitted')}</span></p>"
+                    f"</div>"
+                    for a in app_items
+                ])
+        except Exception:
+            pass
 
     conn_status = "Connected"
     conn_badge = "bg-teal-50 text-teal-700 border-teal-200"
@@ -1115,6 +1141,16 @@ async def user_detail_editor(request: Request, user_id: str):
                 <div class="bg-white border border-slate-200 rounded-2xl p-5">
                     <h2 class="font-bold text-sm mb-3">Uploaded / Saved CV</h2>
                     {cv_section_html}
+                </div>
+
+                <div class="bg-white border border-slate-200 rounded-2xl p-5">
+                    <h2 class="font-bold text-sm mb-3">Applications</h2>
+                    {applications_html}
+                </div>
+
+                <div class="bg-white border border-slate-200 rounded-2xl p-5">
+                    <h2 class="font-bold text-sm mb-3">AI Professional Summary</h2>
+                    {prof_summary_html}
                 </div>
 
                 <div class="bg-white border border-slate-200 rounded-2xl p-5">
@@ -1441,6 +1477,83 @@ async def api_learning_plans():
     return {"status": "success", "learning_plans": plans}
 
 
+@app.get("/admin/applications", response_class=HTMLResponse)
+async def admin_applications_page(request: Request):
+    if not is_authenticated(request):
+        return RedirectResponse(url="/login", status_code=303)
+
+    apps: List[Dict[str, Any]] = []
+    if firebase_manager.db is not None:
+        try:
+            for col in ("freelance_applications", "job_applications"):
+                for d in firebase_manager.db.collection(col).stream():
+                    item = d.to_dict() or {}
+                    item["id"] = d.id
+                    item["_source"] = col
+                    apps.append(item)
+        except Exception as e:
+            print(f"[Firebase] Error reading applications: {e}")
+
+    rows_html = ""
+    if not apps:
+        rows_html = "<tr><td colspan='5' class='px-6 py-8 text-center text-sm text-slate-400'>No applications submitted yet.</td></tr>"
+    else:
+        for a in apps:
+            uid = a.get("userId", "")
+            title = a.get("projectTitle") or a.get("jobTitle") or a.get("title") or "Application"
+            applicant = a.get("applicantName") or a.get("email") or uid or "User"
+            status = a.get("status", "Submitted")
+            source = "Freelance" if a.get("_source") == "freelance_applications" else "Job"
+            rows_html += f"""
+            <tr class='hover:bg-slate-50 transition'>
+                <td class='px-6 py-4 font-semibold text-slate-900'>{title}</td>
+                <td class='px-6 py-4 text-slate-700'>{applicant}</td>
+                <td class='px-6 py-4'><span class='px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700'>{source}</span></td>
+                <td class='px-6 py-4'><span class='px-2.5 py-1 rounded-full text-xs font-bold bg-teal-50 text-teal-700'>{status}</span></td>
+                <td class='px-6 py-4 text-right'><a href='/admin/user/{uid}' class='text-teal-600 font-bold hover:underline'>View User</a></td>
+            </tr>"""
+
+    html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Applications — Sopaan Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+    <div class="max-w-6xl mx-auto px-6 py-8">
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <a href="/" class="text-sm font-semibold text-teal-600 hover:underline">&larr; Back to Dashboard</a>
+                <h1 class="text-2xl font-bold mt-1">Applications ({len(apps)})</h1>
+                <p class="text-sm text-slate-500">All job and freelance applications submitted by users.</p>
+            </div>
+            <a href="/admin/jobs" class="px-4 py-2 bg-slate-900 text-white text-xs font-bold rounded-xl hover:bg-teal-600 transition">Jobs &amp; Learning Plans</a>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+            <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+                    <tr>
+                        <th class="px-6 py-3">Opportunity</th>
+                        <th class="px-6 py-3">Applicant</th>
+                        <th class="px-6 py-3">Type</th>
+                        <th class="px-6 py-3">Status</th>
+                        <th class="px-6 py-3 text-right">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {rows_html}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>"""
+    return HTMLResponse(content=html)
+
+
 @app.get("/admin/user/{user_id}/cv-pdf")
 async def admin_user_cv_pdf(request: Request, user_id: str):
     if not is_authenticated(request):
@@ -1555,6 +1668,33 @@ async def api_mock_interview_evaluate(payload: Dict[str, Any]):
         }
     })
     return {"status": "success", "evaluation": result}
+
+
+@app.post("/api/generate-summary")
+async def api_generate_summary(payload: Dict[str, Any]):
+    user_id = str(payload.get("user_id") or "").strip()
+    if not user_id:
+        raise HTTPException(status_code=400, detail="user_id is required")
+
+    from ml.summary_ml import generate_professional_summary
+
+    full_name = str(payload.get("full_name") or "Candidate")
+    target_role = str(payload.get("target_role") or "Software Developer")
+    skills = [str(s).strip() for s in (payload.get("skills") or []) if str(s).strip()]
+    projects = [str(p).strip() for p in (payload.get("projects") or []) if str(p).strip()]
+    experience = [str(e).strip() for e in (payload.get("experience") or []) if str(e).strip()]
+
+    summary = generate_professional_summary(
+        full_name=full_name,
+        target_role=target_role,
+        skills=skills,
+        projects=projects,
+        experience=experience,
+    )
+    firebase_manager.save_user_profile(user_id, {
+        "professionalSummary": summary,
+    })
+    return {"status": "success", "summary": summary}
 
 @app.post("/api/match-jobs")
 async def match_jobs(payload: Dict[str, Any]):
